@@ -2,6 +2,9 @@
 
 ## 1. Chạy cục bộ với Docker Compose
 
+> `Dockerfile` và `docker-compose.yml` nằm ở **thư mục gốc** (ngoài `exam-app/`).
+> Chạy các lệnh dưới đây từ thư mục gốc đó.
+
 ```bash
 # Build và khởi động
 docker-compose up -d
@@ -37,23 +40,28 @@ git remote add origin https://github.com/<your-username>/exam-app.git
 git push -u origin main
 ```
 
-### Bước 2 — Tạo Web Service trên Render
+### Bước 2 — Tạo Web Service trên Render (dùng Dockerfile)
+
+> Render **không dùng** `docker-compose.yml` — nó chỉ build từ `Dockerfile`.
+> Mọi cấu hình port/volume/biến môi trường khai báo trong compose phải đặt lại bằng giao diện Render như bên dưới.
 
 1. Vào https://render.com → **New → Web Service**
 2. Kết nối repo GitHub vừa tạo
 3. Cài đặt:
-   - **Runtime**: Node
-   - **Build Command**: `npm install`
-   - **Start Command**: `node server.js`
+   - **Language / Runtime**: **Docker**
+   - **Dockerfile Path**: `./Dockerfile`
+   - **Docker Build Context Directory**: `.` (thư mục gốc — vì `Dockerfile` copy theo đường dẫn `exam-app/...`)
+   - Không cần Build Command / Start Command (đã nằm trong Dockerfile).
 4. Thêm **Environment Variables**:
    - `ADMIN_TOKEN` = `your-strong-password`
-   - `DATA_DIR` = `/var/data`
+   - `DATA_DIR` = `/app/data`
+   - (Không cần đặt `PORT` — Render tự cấp, app đã đọc `process.env.PORT`.)
 
 ### Bước 3 — Thêm Persistent Disk (giữ dữ liệu khi restart)
 
 1. Vào tab **Disks** của service → **Add Disk**
 2. Cài đặt:
-   - **Mount Path**: `/var/data`
+   - **Mount Path**: `/app/data` (trùng với `DATA_DIR` ở trên)
    - **Size**: 1 GB (miễn phí)
 
 ### Bước 4 — Deploy

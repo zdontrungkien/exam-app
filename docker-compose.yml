@@ -1,14 +1,16 @@
 services:
   exam-app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
       - "3000:3000"
     volumes:
       - exam-data:/app/data
     environment:
       - PORT=3000
-      - DB_PATH=/app/data/exam.db
-      # Đặt mật khẩu admin để xem kết quả thi tại /api/results
+      - DATA_DIR=/app/data
+      # Đặt mật khẩu admin để xem kết quả thi & cấu hình giờ tại /admin
       # Thay đổi giá trị này trước khi deploy!
       - ADMIN_TOKEN=changeme-secret-token
     restart: unless-stopped
