@@ -30,6 +30,21 @@ Trang admin: http://localhost:3000/admin (mật khẩu: `changeme-secret-token`)
 
 Render.com hỗ trợ tối đa 100 người dùng đồng thời trên gói Free, phù hợp cho bài thi nhỏ.
 
+### Bước 0 — Kết nối Google Sheet (lưu kết quả thi)
+
+Kết quả thi được lưu vào Google Sheet thông qua **Apps Script Web App**.
+
+1. Mở file Google Sheet bạn muốn lưu kết quả (file "Kiên").
+2. **Extensions → Apps Script**, xóa code mẫu, dán toàn bộ nội dung file
+   [`google-apps-script/Code.gs`](../google-apps-script/Code.gs).
+3. Sửa biến `SECRET` trong code thành chuỗi bí mật của bạn (nhớ chuỗi này).
+4. **Deploy → New deployment → Web app**:
+   - Execute as: **Me** · Who has access: **Anyone** → **Deploy** → Authorize.
+5. Copy **Web app URL** (kết thúc `/exec`).
+
+> Sau này nếu sửa `Code.gs`, vào **Deploy → Manage deployments → ✏️ → Version: New → Deploy**
+> để URL cũ chạy code mới.
+
 ### Bước 1 — Đẩy code lên GitHub
 
 ```bash
@@ -54,15 +69,13 @@ git push -u origin main
    - Không cần Build Command / Start Command (đã nằm trong Dockerfile).
 4. Thêm **Environment Variables**:
    - `ADMIN_TOKEN` = `your-strong-password`
-   - `DATA_DIR` = `/app/data`
+   - `SHEETS_WEBAPP_URL` = URL Web App lấy ở Bước 0 (kết thúc bằng `/exec`)
+   - `SHEETS_SECRET` = chuỗi bí mật (TRÙNG với `SECRET` trong `Code.gs`)
    - (Không cần đặt `PORT` — Render tự cấp, app đã đọc `process.env.PORT`.)
 
-### Bước 3 — Thêm Persistent Disk (giữ dữ liệu khi restart)
-
-1. Vào tab **Disks** của service → **Add Disk**
-2. Cài đặt:
-   - **Mount Path**: `/app/data` (trùng với `DATA_DIR` ở trên)
-   - **Size**: 1 GB (miễn phí)
+> Khi đã dùng Google Sheet thì **không cần Persistent Disk** — dữ liệu nằm trên
+> Sheet, không mất khi server restart/ngủ. (Nếu để trống `SHEETS_WEBAPP_URL`,
+> app sẽ lưu vào file JSON cục bộ và lúc đó mới cần Disk như Bước 3.)
 
 ### Bước 4 — Deploy
 

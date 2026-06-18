@@ -8,6 +8,12 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'submissions.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 
+// ── Google Sheets (Apps Script Web App) ──
+// Khi đặt SHEETS_WEBAPP_URL: kết quả thi được lưu vào Google Sheet.
+// Khi để trống: fallback lưu vào file JSON cục bộ (tiện chạy/dev).
+const SHEETS_URL = process.env.SHEETS_WEBAPP_URL || '';
+const SHEETS_SECRET = process.env.SHEETS_SECRET || '';
+
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]', 'utf8');
 // config: { start: ISO string|null, end: ISO string|null, durationMinutes: number }
@@ -31,6 +37,50 @@ function readConfig() {
 
 function writeConfig(cfg) {
   fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
+}
+
+// ── Storage layer (Google Sheet nếu cấu hình, ngược lại dùng JSON cục bộ) ──
+async function sheetsCall(payload) {
+  const res = await fetch(SHEETS_URL, {
+    method: 'POST',
+    // redirect: follow — Apps Script trả 302 sang googleusercontent, fetch tự đi theo
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, secret: SHEETS_SECRET })
+  });
+  if (!res.ok) throw new Error('Google Sheet HTTP ' + res.status);
+  const data = await res.json();
+  if (data && data.error) throw new Error('Google Sheet: ' + data.error);
+  return data;
+}
+
+async function studentExists(student_id) {
+  if (SHEETS_URL) {
+    const r = await sheetsCall({ action: 'check', student_id });
+    return !!r.exists;
+  }
+  return readData().some(s => s.student_id === student_id);
+}
+
+// Trả về { ok: bool, duplicate?: bool }
+async function saveSubmission(record) {
+  if (SHEETS_URL) {
+    return await sheetsCall({ action: 'submit', record });
+  }
+  const submissions = readData();
+  if (submissions.some(s => s.student_id === record.student_id)) {
+    return { ok: false, duplicate: true };
+  }
+  submissions.push(record);
+  writeData(submissions);
+  return { ok: true };
+}
+
+async function listSubmissions() {
+  if (SHEETS_URL) {
+    const r = await sheetsCall({ action: 'list' });
+    return r.rows || [];
+  }
+  return readData().map(({ answers: _a, ...rest }) => rest);
 }
 
 // Returns { open: bool, reason: string, ...config }
@@ -98,29 +148,28 @@ app.post('/api/exam-window', (req, res) => {
 });
 
 // Check if student already submitted
-app.get('/api/check/:student_id', (req, res) => {
-  const submissions = readData();
-  const exists = submissions.some(s => s.student_id === req.params.student_id);
-  res.json({ exists });
+app.get('/api/check/:student_id', async (req, res) => {
+  try {
+    const exists = await studentExists(req.params.student_id);
+    res.json({ exists });
+  } catch (e) {
+    console.error('check error:', e.message);
+    res.status(502).json({ error: 'Không kết nối được kho dữ liệu (Google Sheet). Vui lòng thử lại.' });
+  }
 });
 
 // Submit exam
-app.post('/api/submit', (req, res) => {
+app.post('/api/submit', async (req, res) => {
   const { full_name, student_id, class_code, answers } = req.body;
 
   if (!full_name || !student_id || !class_code || !answers) {
     return res.status(400).json({ error: 'Thiếu thông tin bắt buộc.' });
   }
 
-  // Reject submissions outside the exam window (allow a small grace if started near the end)
+  // Reject submissions before the exam window opens
   const win = examWindowStatus();
   if (!win.open && win.reason === 'before') {
     return res.status(403).json({ error: 'Chưa đến giờ làm bài.' });
-  }
-
-  const submissions = readData();
-  if (submissions.some(s => s.student_id === student_id)) {
-    return res.status(409).json({ error: 'Mã số sinh viên này đã nộp bài. Mỗi sinh viên chỉ được làm bài một lần.' });
   }
 
   let correct_count = 0;
@@ -148,20 +197,35 @@ app.post('/api/submit', (req, res) => {
     submitted_at: new Date().toISOString()
   };
 
-  submissions.push(record);
-  writeData(submissions);
+  try {
+    const result = await saveSubmission(record);
+    if (!result.ok && result.duplicate) {
+      return res.status(409).json({ error: 'Mã số sinh viên này đã nộp bài. Mỗi sinh viên chỉ được làm bài một lần.' });
+    }
+    if (!result.ok) {
+      throw new Error('save failed');
+    }
+  } catch (e) {
+    console.error('submit error:', e.message);
+    return res.status(502).json({ error: 'Không lưu được kết quả vào Google Sheet. Vui lòng thử nộp lại.' });
+  }
 
   res.json({ score, correct_count, total, detail });
 });
 
 // Admin: view all results
-app.get('/api/results', (req, res) => {
+app.get('/api/results', async (req, res) => {
   const token = req.headers['x-admin-token'];
   if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  const submissions = readData().map(({ answers: _a, ...rest }) => rest);
-  res.json(submissions);
+  try {
+    const rows = await listSubmissions();
+    res.json(rows);
+  } catch (e) {
+    console.error('results error:', e.message);
+    res.status(502).json({ error: 'Không đọc được dữ liệu từ Google Sheet.' });
+  }
 });
 
 // Admin HTML page
@@ -171,4 +235,5 @@ app.get('/admin', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Exam server running on http://localhost:${PORT}`);
+  console.log(SHEETS_URL ? 'Storage: Google Sheet (Apps Script)' : 'Storage: local JSON file (data/submissions.json)');
 });

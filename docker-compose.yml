@@ -13,6 +13,11 @@ services:
       # Đặt mật khẩu admin để xem kết quả thi & cấu hình giờ tại /admin
       # Thay đổi giá trị này trước khi deploy!
       - ADMIN_TOKEN=changeme-secret-token
+      # Lưu kết quả vào Google Sheet (Apps Script Web App).
+      # Để trống cả hai dòng dưới => lưu vào file JSON cục bộ thay vì Sheet.
+      - SHEETS_WEBAPP_URL=
+      # Phải TRÙNG với biến SECRET trong google-apps-script/Code.gs
+      - SHEETS_SECRET=doi-chuoi-bi-mat-nay
     restart: unless-stopped
 
 volumes:

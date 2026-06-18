@@ -745,24 +745,13 @@ initWindow();
 async function submitExam(autoSubmit = false) {
   const unanswered = QUESTIONS.map((_,i) => i+1).filter(n => !answers[n]);
 
-  if (!autoSubmit && unanswered.length > 0) {
-    const warn = document.getElementById('unansWarn');
-    warn.style.display = 'block';
-    warn.innerHTML = `<strong>Bạn chưa trả lời ${unanswered.length} câu:</strong> Câu ${unanswered.slice(0,20).join(', ')}${unanswered.length > 20 ? '...' : ''}. Bạn có muốn nộp bài không?`;
-    unanswered.forEach(n => document.getElementById(`q-${n}`).classList.add('unanswered-highlight'));
-
-    const confirmBtn = document.getElementById('confirmSubmitBtn');
-    if (!confirmBtn) {
-      const btn = document.createElement('button');
-      btn.id = 'confirmSubmitBtn';
-      btn.className = 'btn btn-primary';
-      btn.style.cssText = 'max-width:320px;margin-top:12px;background:#e02424';
-      btn.textContent = 'Xác nhận nộp bài dù còn câu bỏ trống';
-      btn.onclick = () => submitExam(true);
-      document.querySelector('.submit-area').appendChild(btn);
-    }
-    document.getElementById(`q-${unanswered[0]}`).scrollIntoView({ behavior: 'smooth' });
-    return;
+  // Bài thi CHO PHÉP để trống — chỉ hỏi xác nhận một lần để tránh bấm nhầm
+  // (mỗi sinh viên chỉ được nộp 1 lần). Hết giờ thì tự nộp, không hỏi.
+  if (!autoSubmit) {
+    const msg = unanswered.length > 0
+      ? `Bạn còn ${unanswered.length} câu chưa trả lời (được phép để trống).\nBạn có chắc chắn muốn nộp bài?`
+      : 'Bạn có chắc chắn muốn nộp bài?';
+    if (!confirm(msg)) return;
   }
 
   clearInterval(timerInterval);
@@ -773,7 +762,12 @@ async function submitExam(autoSubmit = false) {
     const res = await fetch('/api/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...studentInfo, answers })
+      body: JSON.stringify({
+        full_name: studentInfo.fullName,
+        student_id: studentInfo.studentId,
+        class_code: studentInfo.classCode,
+        answers
+      })
     });
     const data = await res.json();
 
