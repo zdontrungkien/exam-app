@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài Kiểm Tra Trắc Nghiệm - Cơ Sở Tập Hợp và Logic Toán</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}]});"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #1a56db;
+    --primary-dark: #1341a8;
+    --success: #057a55;
+    --danger: #e02424;
+    --warning: #ff8800;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 18px 24px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+
+  /* ── REGISTRATION ── */
+  #registration h2 { font-size: 1.15rem; margin-bottom: 20px; color: var(--primary); }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.95rem; transition: border-color .2s;
+  }
+  .form-group input:focus { outline: none; border-color: var(--primary); }
+  .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 6px; display: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 28px; border: none; border-radius: 8px; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; transition: background .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 8px; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  /* ── EXAM ── */
+  #exam { display: none; }
+  .exam-header {
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .exam-header .info span { font-size: 0.88rem; opacity: .85; }
+  .exam-header .info strong { font-size: 1rem; }
+  .timer { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .timer.warning { color: #fbbf24; }
+  .timer.danger { color: #f87171; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  .progress-bar-wrap { background: #e5e7eb; border-radius: 6px; height: 8px; margin-bottom: 20px; }
+  .progress-bar { background: var(--primary); height: 8px; border-radius: 6px; transition: width .3s; }
+  .progress-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; text-align: right; }
+
+  /* Question navigation grid */
+  .q-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .q-nav-btn {
+    padding: 7px 4px; border: 1.5px solid var(--border); border-radius: 6px;
+    background: white; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    text-align: center; transition: all .15s;
+  }
+  .q-nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .q-nav-btn.answered { background: var(--primary); color: white; border-color: var(--primary); }
+  .q-nav-btn.current { outline: 2px solid var(--warning); outline-offset: 1px; }
+
+  .question-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 18px;
+    scroll-margin-top: 80px;
+  }
+  .question-card.unanswered-highlight { border-color: var(--danger); }
+  .q-num { font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+  .q-text { font-size: 0.95rem; line-height: 1.65; margin-bottom: 16px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-label {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all .15s; font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .option-label:hover { border-color: var(--primary); background: #eff6ff; }
+  .option-label input[type=radio] { margin-top: 3px; flex-shrink: 0; accent-color: var(--primary); }
+  .option-label.selected { border-color: var(--primary); background: #eff6ff; }
+
+  .submit-area { margin-top: 24px; text-align: center; }
+  .unanswered-warning {
+    background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px; font-size: 0.88rem; display: none;
+  }
+
+  /* ── RESULTS ── */
+  #results { display: none; }
+  .score-banner {
+    text-align: center; padding: 32px 20px; margin-bottom: 24px;
+    border-radius: 12px; background: linear-gradient(135deg, #1a56db, #2563eb);
+    color: white;
+  }
+  .score-banner .score-num { font-size: 3.5rem; font-weight: 800; }
+  .score-banner .score-label { font-size: 1rem; opacity: .85; margin-top: 4px; }
+  .score-banner .score-detail { font-size: 0.9rem; margin-top: 8px; opacity: .75; }
+  .grade-badge {
+    display: inline-block; padding: 6px 18px; border-radius: 20px;
+    font-weight: 700; font-size: 1rem; margin-top: 12px;
+  }
+  .grade-A { background: #d1fae5; color: #065f46; }
+  .grade-B { background: #dbeafe; color: #1e40af; }
+  .grade-C { background: #fef3c7; color: #92400e; }
+  .grade-D { background: #fee2e2; color: #991b1b; }
+
+  .result-info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+  }
+  .info-chip {
+    background: var(--bg); border-radius: 8px; padding: 12px 16px;
+  }
+  .info-chip .label { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+  .info-chip .value { font-size: 0.95rem; font-weight: 600; }
+
+  .result-detail h3 { font-size: 1rem; margin-bottom: 14px; }
+  .result-item {
+    padding: 14px; border-radius: 8px; margin-bottom: 10px;
+    border-left: 4px solid transparent;
+  }
+  .result-item.correct { background: #f0fdf4; border-color: var(--success); }
+  .result-item.wrong { background: #fef2f2; border-color: var(--danger); }
+  .result-item .ri-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .result-item .ri-qnum { font-weight: 700; font-size: 0.85rem; }
+  .result-item .ri-badge {
+    font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  }
+  .correct .ri-badge { background: #bbf7d0; color: #065f46; }
+  .wrong .ri-badge { background: #fecaca; color: #991b1b; }
+  .result-item .ri-answers { font-size: 0.85rem; color: var(--muted); }
+  .result-item .ri-answers span { font-weight: 600; }
+  .result-item .ri-answers .ans-correct { color: var(--success); }
+  .result-item .ri-answers .ans-wrong { color: var(--danger); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1rem; }
+    .card { padding: 18px 14px; }
+    .result-info-grid { grid-template-columns: 1fr; }
+    .exam-header { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BỘ ĐỀ TRẮC NGHIỆM CƠ SỞ TẬP HỢP VÀ LOGIC TOÁN</h1>
+  <p>Trong chương trình môn Toán ở Tiểu học — 50 câu hỏi</p>
+</header>
+
+<div class="container">
+
+  <!-- WINDOW CLOSED SCREEN -->
+  <div id="closedScreen" class="card hidden" style="text-align:center;padding:48px 24px;">
+    <div style="font-size:3rem;margin-bottom:12px;">⏰</div>
+    <h2 id="closedTitle" style="color:var(--primary);margin-bottom:10px;">Bài thi chưa mở</h2>
+    <p id="closedMsg" style="color:var(--muted);font-size:.95rem;line-height:1.6;"></p>
+    <div id="countdownWrap" style="margin-top:20px;display:none;">
+      <div style="font-size:.85rem;color:var(--muted);margin-bottom:4px;">Mở sau</div>
+      <div id="countdown" style="font-size:2rem;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- REGISTRATION -->
+  <div id="registration" class="card hidden">
+    <div id="windowInfo" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:.88rem;color:#1e40af;display:none;"></div>
+    <h2>Thông Tin Thí Sinh</h2>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:20px;">Vui lòng điền đầy đủ thông tin trước khi bắt đầu làm bài. Mỗi sinh viên chỉ được làm bài <strong>một lần duy nhất</strong>.</p>
+
+    <div class="form-group">
+      <label for="fullName">Họ và tên <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="off">
+      <div class="error-msg" id="err-name">Vui lòng nhập họ và tên.</div>
+    </div>
+    <div class="form-group">
+      <label for="studentId">Mã số sinh viên <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="studentId" placeholder="Ví dụ: 2001234567" autocomplete="off">
+      <div class="error-msg" id="err-sid">Vui lòng nhập mã số sinh viên.</div>
+      <div class="error-msg" id="err-dup">Mã số sinh viên này đã nộp bài. Vui lòng kiểm tra lại.</div>
+    </div>
+    <div class="form-group">
+      <label for="classCode">Mã lớp <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="classCode" placeholder="Ví dụ: TH-K45-A" autocomplete="off">
+      <div class="error-msg" id="err-class">Vui lòng nhập mã lớp.</div>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" onclick="startExam()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+      Bắt đầu làm bài
+    </button>
+  </div>
+
+  <!-- EXAM -->
+  <div id="exam">
+    <div class="exam-header">
+      <div class="info">
+        <div><span>Thí sinh: </span><strong id="disp-name">-</strong></div>
+        <div><span>MSSV: </span><strong id="disp-sid">-</strong> &nbsp;|&nbsp; <span>Lớp: </span><strong id="disp-class">-</strong></div>
+      </div>
+      <div>
+        <div style="font-size:.78rem;opacity:.75;text-align:right;margin-bottom:2px">Thời gian còn lại</div>
+        <div class="timer" id="timer">60:00</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">Đã trả lời: 0 / 50</div>
+
+      <div class="q-nav" id="qNav"></div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="submit-area card">
+      <div class="unanswered-warning" id="unansWarn"></div>
+      <button class="btn btn-primary" style="max-width:320px" onclick="submitExam()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        Nộp bài
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="score-banner">
+      <div style="font-size:.9rem;opacity:.75;margin-bottom:4px">Kết Quả Bài Thi</div>
+      <div class="score-num" id="res-score">0.0</div>
+      <div class="score-label">điểm / 10</div>
+      <div class="score-detail" id="res-detail">0 / 50 câu đúng</div>
+      <div class="grade-badge" id="res-grade"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="result-info-grid">
+        <div class="info-chip"><div class="label">Họ và tên</div><div class="value" id="res-name">-</div></div>
+        <div class="info-chip"><div class="label">Mã số sinh viên</div><div class="value" id="res-sid">-</div></div>
+        <div class="info-chip"><div class="label">Mã lớp</div><div class="value" id="res-class">-</div></div>
+        <div class="info-chip"><div class="label">Thời gian nộp</div><div class="value" id="res-time">-</div></div>
+      </div>
+    </div>
+
+    <div class="card result-detail">
+      <h3>Chi Tiết Từng Câu</h3>
+      <div id="resultItems"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── QUESTIONS DATA ──
+const QUESTIONS = [
+  {
+    q: "Trong chương trình Toán tiểu học, để chỉ một đối tượng $a$ là một số thuộc tập hợp số tự nhiên $\\mathbb{N}$, ngôn ngữ toán học cao cấp dùng ký hiệu nào sau đây?",
+    opts: { A: "$a \\subset \\mathbb{N}$", B: "$a \\in \\mathbb{N}$", C: "$a \\supset \\mathbb{N}$", D: "$\\{a\\} \\in \\mathbb{N}$" }
+  },
+  {
+    q: "Một mệnh đề toán học là một câu khẳng định phản ánh một sự kiện toán học và có đặc trưng tối cao nào sau đây?",
+    opts: { A: "Luôn luôn mang tính chất thú vị, kích thích người học.", B: "Có thể vừa đúng vừa sai tùy thuộc vào tâm lý người đọc.", C: "Chỉ có thể nhận một trong hai giá trị chân trị rõ ràng: Đúng hoặc Sai.", D: "Phải có chứa ít nhất một biến số $x$." }
+  },
+  {
+    q: "Một quan hệ hai ngôi $R$ trên tập hợp $X$ được gọi là có tính chất phản xạ nếu:",
+    opts: { A: "Với mọi $x \\in X$, ta luôn có $x R x$.", B: "Với mọi $x, y \\in X$, nếu $x R y$ thì $y R x$.", C: "Với mọi $x, y, z \\in X$, nếu $x R y$ và $y R z$ thì $x R z$.", D: "Với mọi $x, y \\in X$, nếu $x R y$ và $y R x$ thì $x = y$." }
+  },
+  {
+    q: "Trong một định lý toán học dạng mệnh đề kéo theo đúng $P \\implies Q$, vị trí của phát biểu $P$ được gọi là:",
+    opts: { A: "Điều kiện cần để có $Q$.", B: "Điều kiện đủ để có $Q$.", C: "Điều kiện cần và đủ để có $Q$.", D: "Mệnh đề đảo của $Q$." }
+  },
+  {
+    q: "Bản chất của liên từ \"VÀ\" trong các phát biểu toán học tiểu học (ví dụ: \"Số vừa chia hết cho 2 và vừa chia hết cho 5\") tương ứng với phép toán tập hợp nào sau đây?",
+    opts: { A: "Phép hợp ($\\cup$)", B: "Phép giao ($\\cap$)", C: "Phép hiệu ($\\setminus$)", D: "Tích Đêcác ($\\times$)" }
+  },
+  {
+    q: "Trong các câu sau đây dùng trong lớp học tiểu học, câu nào KHÔNG phải là một mệnh đề toán học?",
+    opts: { A: "\"Số 12 là số chẵn.\"", B: "\"Hình tam giác có 3 cạnh.\"", C: "\"Học toán có lời văn khó quá!\"", D: "$5 + 3 = 9$" }
+  },
+  {
+    q: "Trong các quan hệ sau đây trong tập hợp số tự nhiên $\\mathbb{N}$ ở tiểu học, quan hệ nào có tính chất đối xứng?",
+    opts: { A: "Quan hệ \"nhỏ hơn\" ($<$)", B: "Quan hệ \"chia hết cho\" ($\\vdots$)", C: "Quan hệ \"bằng nhau\" ($=$)", D: "Quan hệ \"lớn hơn hoặc bằng\" ($\\ge$)" }
+  },
+  {
+    q: "Trong một định lý toán học dạng mệnh đề kéo theo đúng $P \\implies Q$, vị trí của phát biểu kết luận $Q$ được quy ước gọi là gì đối với $P$?",
+    opts: { A: "Điều kiện đủ để có $P$.", B: "Mệnh đề phủ định của $P$.", C: "Điều kiện cần để có $P$.", D: "Hàm chứa biến của $P$." }
+  },
+  {
+    q: "Trong SGK Toán lớp 2, có bài toán phối chọn trang phục trực quan: \"Bạn An có 2 chiếc áo màu khác nhau và 3 chiếc quần kiểu khác nhau. Hỏi An có bao nhiêu cách chọn một bộ quần áo?\". Bản chất toán học cao cấp của hoạt động này là học sinh đang thao tác trên các phần tử của:",
+    opts: { A: "Phép giao của hai tập hợp.", B: "Phép hiệu của hai tập hợp.", C: "Tích Đêcác của hai tập hợp ($A \\times B$).", D: "Phép hợp của hai tập hợp." }
+  },
+  {
+    q: "Phép toán phủ định của một mệnh đề $P$ (ký hiệu là $\\neg P$ hoặc $\\overline{P}$) tuân theo quy ước chân trị nào?",
+    opts: { A: "Nếu $P$ đúng thì $\\neg P$ đúng.", B: "Nếu $P$ sai thì $\\neg P$ đúng, nếu $P$ đúng thì $\\neg P$ sai.", C: "Chân trị của $\\neg P$ luôn luôn bằng chân trị của $P$.", D: "Toàn bộ phép phủ định luôn nhận giá trị bằng 0." }
+  },
+  {
+    q: "Ý nghĩa của tính chất bắc cầu của quan hệ thứ tự ($x \\le y$ và $y \\le z \\implies x \\le z$) được ứng dụng trực quan vào mạch kiến thức nào ở lớp 1 và lớp 2?",
+    opts: { A: "Bài toán đo và so sánh gián tiếp độ dài, khối lượng (Vật A nặng hơn vật B, vật B nặng hơn vật C $\\implies$ Vật A nặng hơn vật C).", B: "Bài toán vẽ hình vuông.", C: "Phép tính cộng có nhớ.", D: "Cấu trúc của bảng cửu chương." }
+  },
+  {
+    q: "Xét mệnh đề đúng sau: \"Nếu một số tự nhiên có chữ số tận cùng bằng 0 ($P$) thì số đó chia hết cho 5 ($Q$)\". Khẳng định nào sau đây là chính xác về mặt thuật ngữ logic sư phạm?",
+    opts: { A: "\"Có chữ số tận cùng bằng 0\" là điều kiện cần để số đó chia hết cho 5.", B: "\"Chia hết cho 5\" là điều kiện đủ để số đó có tận cùng bằng 0.", C: "\"Có chữ số tận cùng bằng 0\" là điều kiện đủ để số đó chia hết cho 5.", D: "Đây là hai mệnh đề tương đương hai chiều." }
+  },
+  {
+    q: "Cho tập hợp $A = \\{1, 2, 3\\}$. Khẳng định nào sau đây là sai về mặt ký hiệu tập hợp?",
+    opts: { A: "$2 \\in A$", B: "$\\{2\\} \\subset A$", C: "$\\{2\\} \\in A$", D: "$\\emptyset \\subset A$" }
+  },
+  {
+    q: "Trong nghiệp vụ sư phạm, khi yêu cầu học sinh lớp 4 phủ định mệnh đề lượng từ: \"Tất cả các học sinh lớp 4A đều biết bơi\", học sinh thường mắc bẫy ngôn ngữ và phủ định sai. Phát biểu nào sau đây là phủ định đúng theo logic toán học?",
+    opts: { A: "\"Tất cả các học sinh lớp 4A đều không biết bơi.\"", B: "\"Có ít nhất một học sinh lớp 4A không biết bơi.\"", C: "\"Mọi học sinh lớp 4A đều ghét bơi.\"", D: "\"Học sinh lớp 4A có em biết bơi, có em không.\"" }
+  },
+  {
+    q: "Một quan hệ hai ngôi được gọi là Quan hệ tương đương nếu nó thỏa mãn đồng thời ba tính chất nào sau đây?",
+    opts: { A: "Phản xạ, đối xứng, phản đối xứng.", B: "Phản xạ, đối xứng, bắc cầu.", C: "Đối xứng, phản đối xứng, bắc cầu.", D: "Phản xạ, phản đối xứng, bắc cầu." }
+  },
+  {
+    q: "Khi cho một mệnh đề kéo theo $P \\implies Q$, mệnh đề đảo của nó sẽ có dạng nào?",
+    opts: { A: "$\\neg P \\implies \\neg Q$", B: "$Q \\implies P$", C: "$\\neg Q \\implies \\neg P$", D: "$P \\iff Q$" }
+  },
+  {
+    q: "Bản chất của liên từ \"HOẶC\" trong bài toán: \"Tìm các số chia hết cho 2 hoặc chia hết cho 5\" tương ứng với phép toán tập hợp nào?",
+    opts: { A: "Phép giao ($\\cap$)", B: "Phép hiệu ($\\setminus$)", C: "Phép hợp ($\\cup$)", D: "Phần bù ($C_B A$)" }
+  },
+  {
+    q: "Mệnh đề phức hợp dạng Hội của hai mệnh đề $P$ và $Q$ (ký hiệu $P \\land Q$, đọc là \"$P$ và $Q$\") chỉ nhận giá trị ĐÚNG khi nào?",
+    opts: { A: "Chỉ cần một trong hai mệnh đề $P$ hoặc $Q$ đúng.", B: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng đúng.", C: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng sai.", D: "Khi mệnh đề tiền đề $P$ sai và kết luận $Q$ đúng." }
+  },
+  {
+    q: "Bản chất sư phạm của việc giáo viên hướng dẫn học sinh tiểu học \"gom nhóm\" hoặc \"phân loại\" các hình học (ví dụ: nhóm các hình có 4 cạnh vào một nhóm, nhóm các hình có 3 cạnh vào một nhóm) dựa trên cấu trúc toán học nào?",
+    opts: { A: "Quan hệ thứ tự.", B: "Một đơn ánh thuần túy.", C: "Quan hệ tương đương và phép phân hoạch tập hợp.", D: "Tích Đêcác loại trừ." }
+  },
+  {
+    q: "Một sai lầm kinh điển của học sinh tiểu học khi suy luận ngược là đánh đồng tính đúng đắn của mệnh đề thuận và mệnh đề đảo. Ví dụ: Học sinh biết \"Nếu là hình vuông thì có 4 cạnh bằng nhau\" là đúng, liền suy luận ngược lại \"Tứ giác có 4 cạnh bằng nhau chắc chắn là hình vuông\". Mệnh đề đảo này sai vì tứ giác đó có thể là hình gì?",
+    opts: { A: "Hình chữ nhật", B: "Hình thoi", C: "Hình thang cân", D: "Hình tròn" }
+  },
+  {
+    q: "Khẳng định nào sau đây là đúng khi nói về tập hợp rỗng ($\\emptyset$)?",
+    opts: { A: "Tập rỗng là tập hợp không có phần tử nào và là tập con của mọi tập hợp.", B: "Tập rỗng là tập hợp chứa phần tử số 0.", C: "Ký hiệu $\\{\\emptyset\\}$ đại diện cho một tập hợp rỗng.", D: "Tập rỗng không thể là tập con của chính nó." }
+  },
+  {
+    q: "Mạch kiến thức về \"Dấu hiệu chia hết cho 6\" ở tiểu học: \"Một số chia hết cho 6 khi số đó chia hết cho 2 và chia hết cho 3\". Đây là minh chứng rõ nét nhất cho việc ứng dụng phép toán logic nào?",
+    opts: { A: "Phép Tuyển ($\\lor$)", B: "Phép Phủ định ($\\neg$)", C: "Phép Hội ($\\land$)", D: "Phép Kéo theo ($\\implies$)" }
+  },
+  {
+    q: "Một quan hệ hai ngôi được gọi là Quan hệ thứ tự nếu nó thỏa mãn đồng thời ba tính chất nào?",
+    opts: { A: "Phản xạ, đối xứng, bắc cầu.", B: "Phản xạ, phản đối xứng, bắc cầu.", C: "Đối xứng, phản đối xứng, bắc cầu.", D: "Không cần tính phản xạ, chỉ cần đối xứng và bắc cầu." }
+  },
+  {
+    q: "Mệnh đề tương đương (ký hiệu $P \\iff Q$) xuất hiện rất nhiều trong các định lý \"Dấu hiệu chia hết\" hai chiều ở toán lớp 4 (ví dụ dấu hiệu chia hết cho 9). Thuật ngữ ngôn ngữ học nào tương ứng với ký hiệu này?",
+    opts: { A: "\"Nếu... thì...\"", B: "\"Chỉ cần... là đủ...\"", C: "\"Khi và chỉ khi\" (hoặc \"Điều kiện cần và đủ là\")", D: "\"Bởi vì... nên...\"" }
+  },
+  {
+    q: "Khi hướng dẫn học sinh lớp 4 viết tập hợp các số tự nhiên chẵn nhỏ hơn 10 dưới dạng liệt kê, đáp án đúng là:",
+    opts: { A: "$A = \\{0, 2, 4, 6, 8, 10\\}$", B: "$A = \\{2, 4, 6, 8\\}$", C: "$A = \\{0, 2, 4, 6, 8\\}$", D: "$A = \\{1, 3, 5, 7, 9\\}$" }
+  },
+  {
+    q: "Mệnh đề phức hợp dạng Tuyển của hai mệnh đề $P$ và $Q$ (ký hiệu $P \\lor Q$, đọc là \"$P$ hoặc $Q$\") chỉ nhận giá trị SAI duy nhất trong trường hợp nào?",
+    opts: { A: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng sai.", B: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng đúng.", C: "Khi có một mệnh đề đúng và một mệnh đề sai.", D: "Khi tiền đề đúng và kết luận sai." }
+  },
+  {
+    q: "Việc học sinh tiểu học biết sắp xếp một dãy số tự nhiên theo thứ tự \"từ bé đến lớn\" hoặc \"từ lớn đến bé\" là do tập hợp số tự nhiên $\\mathbb{N}$ được trang bị cấu trúc của:",
+    opts: { A: "Quan hệ tương đương.", B: "Quan hệ thứ tự (thứ tự tuyến tính/toàn phần).", C: "Cấu trúc một toàn ánh.", D: "Khái niệm tập hợp rỗng." }
+  },
+  {
+    q: "Quy tắc suy luận thuận chiều Modus Ponens (Quy tắc khẳng định) có cấu trúc: Nếu có $P \\implies Q$ đúng và biết thêm tiền đề $P$ đúng thì suy ra $Q$ đúng. Hãy chọn ví dụ ứng dụng quy tắc này trong lập luận toán lớp 3:",
+    opts: { A: "Nếu số chia hết cho 2 thì là số chẵn. Số 8 chia hết cho 2. Vậy số 8 là số chẵn.", B: "Nếu hình là hình vuông thì có 4 góc vuông. Tứ giác này không có 4 góc vuông. Vậy nó không phải hình vuông.", C: "An cao hơn Bình, Bình cao hơn Cường. Vậy An cao hơn Cường.", D: "Số 7 không phải là số chẵn vì nó lẻ." }
+  },
+  {
+    q: "Tập hợp các số tự nhiên lẻ trong SGK Toán lớp 3 thực chất có thể biểu diễn dưới dạng tính chất đặc trưng là:",
+    opts: { A: "$T = \\{x \\in \\mathbb{N} \\mid x = 2n,\\ n \\in \\mathbb{N}\\}$", B: "$T = \\{x \\in \\mathbb{N} \\mid x = 2n + 1,\\ n \\in \\mathbb{N}\\}$", C: "$T = \\{x \\in \\mathbb{N} \\mid x = 3n,\\ n \\in \\mathbb{N}\\}$", D: "$T = \\{x \\in \\mathbb{N} \\mid x = n + 1,\\ n \\in \\mathbb{N}\\}$" }
+  },
+  {
+    q: "Trong bài toán lớp 4: \"Trong các số: 10, 15, 22. Số nào chia hết cho 2 hoặc chia hết cho 5?\". Từ \"hoặc\" ở đây mang bản chất toán học là phép tuyển bao hàm. Số 10 thỏa mãn cả hai thuộc tính thì có được chọn không?",
+    opts: { A: "Không được chọn, vì từ \"hoặc\" bắt buộc chỉ được chọn một trong hai.", B: "Được chọn, vì phép tuyển trong toán học chấp nhận trường hợp cả hai cùng đúng.", C: "Không xác định được đúng sai.", D: "Chỉ chọn khi đề bài yêu cầu từ \"và\"." }
+  },
+  {
+    q: "Cho hai tập hợp $A$ và $B$. Một ánh xạ $f$ từ $A$ vào $B$ là một quy tắc cho tương ứng:",
+    opts: { A: "Mỗi phần tử của $A$ với ít nhất một phần tử của $B$.", B: "Mỗi phần tử của $A$ với duy nhất một phần tử của $B$.", C: "Mỗi phần tử của $B$ với duy nhất một phần tử của $A$.", D: "Nhiều phần tử của $A$ với nhiều phần tử của $B$ tự do." }
+  },
+  {
+    q: "Quy tắc suy luận Modus Tollens (Quy tắc bác bỏ) có cấu trúc: Nếu có $P \\implies Q$ đúng và biết thêm kết luận $Q$ bị sai ($\\neg Q$ đúng) thì suy ra tiền đề $P$ bắt buộc phải sai ($\\neg P$ đúng). Quy tắc này là nền tảng cốt lõi của phương pháp tư duy nào ở tiểu học?",
+    opts: { A: "Phương pháp thử và chọn trực giác.", B: "Phương pháp chứng minh phản chứng / loại trừ hình thức sơ cấp.", C: "Phương pháp tính ngược từ cuối.", D: "Phương pháp dùng sơ đồ đoạn thẳng." }
+  },
+  {
+    q: "Trong một lớp học tiểu học, có 20 em thích môn Toán, 15 em thích môn Tiếng Việt, và có 7 em thích cả hai môn. Dùng sơ đồ Venn, hãy tính tổng số học sinh thích ít nhất một trong hai môn Toán hoặc Tiếng Việt?",
+    opts: { A: "35 học sinh", B: "28 học sinh", C: "42 học sinh", D: "21 học sinh" }
+  },
+  {
+    q: "Mệnh đề Kéo theo (ký hiệu $P \\implies Q$, đọc là \"Nếu $P$ thì $Q$\") chỉ nhận giá trị SAI duy nhất khi nào?",
+    opts: { A: "Giả thiết $P$ sai và kết luận $Q$ sai.", B: "Giả thiết $P$ đúng và kết luận $Q$ đúng.", C: "Giả thiết $P$ đúng nhưng kết luận $Q$ lại sai (Nguyên nhân đúng nhưng kết quả sai).", D: "Giả thiết $P$ sai nhưng kết luận $Q$ đúng." }
+  },
+  {
+    q: "Bản chất toán học cao cấp của hành vi một đứa trẻ lớp 1 \"đếm số lượng đồ vật\" (tay chỉ vào từng quả táo trên bàn và đọc \"Một\", \"Hai\", \"Ba\") thực chất là trẻ đang:",
+    opts: { A: "Thiết lập một Song ánh từ tập hợp các quả táo thực tế đến một tập hợp con chuẩn gồm các số đếm $\\{1, 2, 3\\}$.", B: "Thực hiện một phép giao tập hợp ngầm.", C: "Thiết lập một quan hệ thứ tự phản xạ ngược.", D: "Lập bảng chân trị bằng lời nói." }
+  },
+  {
+    q: "Trong cấu trúc giải bài toán toán văn lớp 5 phức tạp: \"Để nhận ưu đãi, khách hàng phải mua từ 5kg cam trở lên (A) VÀ đi mua vào ngày thứ Bảy (B) HOẶC Chủ nhật (C)\". Sơ đồ biểu thức logic chuẩn xác của điều kiện này là:",
+    opts: { A: "$A \\lor (B \\land C)$", B: "$A \\land (B \\lor C)$", C: "$(A \\land B) \\lor C$", D: "$A \\implies (B \\land C)$" }
+  },
+  {
+    q: "Cho tập hợp $A$ là tập các số tự nhiên nhỏ hơn 10, tập hợp $B$ là tập các số tự nhiên chẵn nhỏ hơn 10. Phép toán hiệu $A \\setminus B$ sẽ cho ra tập hợp nào?",
+    opts: { A: "Tập hợp các số tự nhiên lẻ nhỏ hơn 10.", B: "Tập hợp rỗng.", C: "Tập hợp các số tự nhiên chẵn lớn hơn 10.", D: "Tập hợp tất cả số tự nhiên từ 0 đến 10." }
+  },
+  {
+    q: "Trong logic toán học, tại sao khi giả thiết $P$ mang giá trị Sai thì bất chấp kết luận $Q$ đúng hay sai, mệnh đề kéo theo $P \\implies Q$ vẫn được quy ước nhận chân trị Đúng?",
+    opts: { A: "Vì đây là một lỗi biên dịch của trình hệ thống máy tính.", B: "Vì một tiền đề sai không thể làm cho lời cam kết/hợp đồng nhân quả bị coi là vi phạm hay giả dối (Ví dụ giáo viên bảo: \"Nếu ngày mai trời mưa thì lớp nghỉ thể dục\", thực tế trời không mưa thì thầy giáo không hề nuốt lời).", C: "Vì kết luận $Q$ luôn làm chủ mệnh đề.", D: "Vì phép kéo theo thực chất là phép cộng đại số." }
+  },
+  {
+    q: "Một ánh xạ $f: A \\rightarrow B$ được gọi là một đơn ánh khi nào?",
+    opts: { A: "Mọi phần tử khác nhau của $A$ đều có ảnh khác nhau trong $B$ (nếu $x_1 \\neq x_2$ thì $f(x_1) \\neq f(x_2)$).", B: "Tập hợp ảnh của $A$ trùng hoàn toàn với tập hợp $B$.", C: "Có hai phần tử khác nhau của $A$ cùng nối vào một phần tử của $B$.", D: "Tập hợp $A$ phải là tập rỗng." }
+  },
+  {
+    q: "Quy tắc suy luận bắc cầu (Tam đoạn luận): Nếu $P \\implies Q$ đúng và $Q \\implies R$ đúng thì suy ra $P \\implies R$ đúng. Quy tắc này kiểm chứng tính logic vững chắc cho mạch kiến thức nào xuyên suốt từ lớp 1 đến lớp 5?",
+    opts: { A: "Các phép tính nhân chia phân số.", B: "Chuỗi lập luận so sánh bắc cầu về số học, độ dài, hình học, khối lượng.", C: "Việc đọc và phân tích biểu đồ hình quạt tròn.", D: "Kỹ năng bấm máy tính bỏ túi." }
+  },
+  {
+    q: "Để thực hiện được phép toán Phần bù của tập hợp $A$ trong tập hợp $B$ (ký hiệu $C_B A$), điều kiện tiên quyết giữa hai tập hợp là gì?",
+    opts: { A: "Tập hợp $A$ và tập hợp $B$ phải bằng nhau.", B: "Tập hợp $A$ phải là tập con của tập hợp $B$ ($A \\subset B$).", C: "Tập hợp $B$ phải là tập con của tập hợp $A$ ($B \\subset A$).", D: "Tập hợp $A$ và tập hợp $B$ phải giao nhau bằng rỗng." }
+  },
+  {
+    q: "Phát biểu nào sau đây đại diện cho biểu thức của Định luật De Morgan dùng để biến đổi phủ định của một phép hội?",
+    opts: { A: "$\\neg (P \\land Q) \\equiv \\neg P \\lor \\neg Q$", B: "$\\neg (P \\land Q) \\equiv \\neg P \\land \\neg Q$", C: "$\\neg (P \\lor Q) \\equiv \\neg P \\lor \\neg Q$", D: "$\\neg (P \\implies Q) \\equiv \\neg P \\implies \\neg Q$" }
+  },
+  {
+    q: "Khi mọi phần tử của tập đích $B$ đều có ít nhất một phần tử của tập nguồn $A$ nghịch ảnh đến (tức là $f(A) = B$), ánh xạ đó được gọi là gì?",
+    opts: { A: "Đơn ánh", B: "Toàn ánh", C: "Song ánh", D: "Quan hệ thứ tự" }
+  },
+  {
+    q: "Nếu tập hợp $A$ có $m$ phần tử và tập hợp $B$ có $n$ phần tử, thì Tích Đêcác $A \\times B$ sẽ có bao nhiêu phần tử?",
+    opts: { A: "$m + n$ phần tử", B: "$m - n$ phần tử", C: "$m \\times n$ phần tử", D: "$m^n$ phần tử" }
+  },
+  {
+    q: "\"Mệnh đề chứa biến\" là một câu khẳng định có chứa biến số, chưa thể xác định đúng sai ngay cho đến khi thay giá trị cụ thể của biến vào. Mối liên hệ mật thiết nhất của khái niệm này với mạch toán tiểu học là gì?",
+    opts: { A: "Bài toán tính chu vi hình tròn.", B: "Các bài toán dạng \"Tìm $x$\" (Ví dụ: $x + 3 = 8$ chính là một hàm mệnh đề/mệnh đề chứa biến).", C: "Biểu đồ cột thống kê.", D: "Phép chia có dư." }
+  },
+  {
+    q: "Một ánh xạ vừa là đơn ánh, vừa là toàn ánh thì được gọi là:",
+    opts: { A: "Hàm số bậc nhất", B: "Quan hệ tương đương", C: "Song ánh", D: "Khẳng định logic" }
+  },
+  {
+    q: "Trong chương trình Tiểu học, tập hợp các số tự nhiên khác 0 được ký hiệu là $\\mathbb{N}^*$. Mối quan hệ nào sau đây giữa $\\mathbb{N}$ và $\\mathbb{N}^*$ là đúng?",
+    opts: { A: "$\\mathbb{N}^* \\subset \\mathbb{N}$ và $\\mathbb{N} \\setminus \\mathbb{N}^* = \\{0\\}$", B: "$\\mathbb{N} \\subset \\mathbb{N}^*$", C: "$\\mathbb{N}^* \\cap \\mathbb{N} = \\emptyset$", D: "$\\mathbb{N}^* \\cup \\mathbb{N} = \\{0\\}$" }
+  },
+  {
+    q: "Khi học sinh lớp 1 học bài \"Bằng nhau, nhiều hơn, ít hơn\" bằng cách nối một-đối-một (nối mỗi chú thỏ với một củ cà rốt). Nếu không thừa ra chú thỏ nào và cũng không thừa ra củ cà rốt nào, trực quan này thể hiện cấu trúc nào?",
+    opts: { A: "Một đơn ánh nhưng không toàn ánh.", B: "Một toàn ánh nhưng không đơn ánh.", C: "Một song ánh (thể hiện hai tập hợp có cùng lực lượng/số lượng phần tử).", D: "Một quan hệ phản đối xứng." }
+  },
+  {
+    q: "Phương pháp trực quan hàng đầu được giáo viên tiểu học sử dụng để giải các bài toán đếm phức tạp (bài toán có lời văn chứa các từ \"đồng thời\", \"chỉ thích\", \"không thích\") là gì?",
+    opts: { A: "Lập bảng số liệu.", B: "Sử dụng Sơ đồ Venn để biểu diễn các tập hợp.", C: "Sử dụng sơ đồ đoạn thẳng.", D: "Sử dụng mô hình hình học không gian." }
+  },
+  {
+    q: "Gọi $A$ là tập hợp các số tự nhiên chia hết cho 2, $B$ là tập hợp các số tự nhiên chia hết cho 5. Tập hợp giao $A \\cap B$ chính là tập hợp các số tự nhiên chia hết cho số nào?",
+    opts: { A: "Chia hết cho 3", B: "Chia hết cho 7", C: "Chia hết cho 10", D: "Chia hết cho 2.5" }
+  }
+];
+
+// ── STATE ──
+let studentInfo = {};
+let answers = {};
+let timerInterval = null;
+let timeLeft = 60 * 60; // mặc định 60 phút, sẽ ghi đè theo cấu hình admin
+let examWindow = null;   // { open, reason, start, end, durationMinutes, serverNow }
+let clockSkew = 0;       // serverNow - clientNow (ms), để đồng bộ đồng hồ
+
+// ── EXAM WINDOW CHECK (chạy khi tải trang) ──
+function fmtTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function serverDate() { return new Date(Date.now() + clockSkew); }
+
+async function initWindow() {
+  try {
+    const res = await fetch('/api/exam-window');
+    examWindow = await res.json();
+    clockSkew = new Date(examWindow.serverNow).getTime() - Date.now();
+  } catch(e) {
+    // Nếu lỗi mạng, vẫn cho hiển thị form (server sẽ chặn lúc nộp nếu cần)
+    examWindow = { open: true, reason: '', start: null, end: null, durationMinutes: 60 };
+  }
+  applyWindowState();
+}
+
+function applyWindowState() {
+  const reg = document.getElementById('registration');
+  const closed = document.getElementById('closedScreen');
+  const winInfo = document.getElementById('windowInfo');
+
+  if (examWindow.open) {
+    closed.classList.add('hidden');
+    reg.classList.remove('hidden');
+    if (examWindow.end) {
+      winInfo.style.display = 'block';
+      winInfo.innerHTML = `🕒 Bài thi đang mở. Hạn nộp bài: <strong>${fmtTime(examWindow.end)}</strong>` +
+        (examWindow.durationMinutes ? ` &nbsp;•&nbsp; Thời gian làm bài: <strong>${examWindow.durationMinutes} phút</strong>` : '');
+    }
+    return;
+  }
+
+  // Đóng
+  reg.classList.add('hidden');
+  closed.classList.remove('hidden');
+  const title = document.getElementById('closedTitle');
+  const msg = document.getElementById('closedMsg');
+  const cdWrap = document.getElementById('countdownWrap');
+
+  if (examWindow.reason === 'before') {
+    title.textContent = 'Bài thi chưa mở';
+    msg.innerHTML = `Bài thi sẽ mở vào lúc<br><strong>${fmtTime(examWindow.start)}</strong>` +
+      (examWindow.end ? `<br>và đóng lúc <strong>${fmtTime(examWindow.end)}</strong>.` : '.');
+    cdWrap.style.display = 'block';
+    startCountdownToOpen();
+  } else {
+    title.textContent = 'Bài thi đã kết thúc';
+    msg.innerHTML = `Đã quá thời gian làm bài.<br>Bài thi đóng lúc <strong>${fmtTime(examWindow.end)}</strong>.`;
+    cdWrap.style.display = 'none';
+  }
+}
+
+function startCountdownToOpen() {
+  const cd = document.getElementById('countdown');
+  const tick = () => {
+    const startMs = new Date(examWindow.start).getTime();
+    let diff = Math.floor((startMs - serverDate().getTime()) / 1000);
+    if (diff <= 0) {
+      // Đến giờ — tải lại trạng thái và mở form
+      initWindow();
+      return;
+    }
+    const h = Math.floor(diff / 3600).toString().padStart(2,'0');
+    const m = Math.floor((diff % 3600) / 60).toString().padStart(2,'0');
+    const s = (diff % 60).toString().padStart(2,'0');
+    cd.textContent = `${h}:${m}:${s}`;
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ── REGISTRATION ──
+async function startExam() {
+  const fullName = document.getElementById('fullName').value.trim();
+  const studentId = document.getElementById('studentId').value.trim();
+  const classCode = document.getElementById('classCode').value.trim();
+
+  let valid = true;
+  ['err-name','err-sid','err-class','err-dup'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+
+  if (!fullName) { document.getElementById('err-name').style.display = 'block'; valid = false; }
+  if (!studentId) { document.getElementById('err-sid').style.display = 'block'; valid = false; }
+  if (!classCode) { document.getElementById('err-class').style.display = 'block'; valid = false; }
+  if (!valid) return;
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang kiểm tra...';
+
+  try {
+    const res = await fetch(`/api/check/${encodeURIComponent(studentId)}`);
+    const data = await res.json();
+    if (data.exists) {
+      document.getElementById('err-dup').style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg> Bắt đầu làm bài';
+      return;
+    }
+  } catch(e) {
+    alert('Lỗi kết nối máy chủ. Vui lòng thử lại.');
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg> Bắt đầu làm bài';
+    return;
+  }
+
+  studentInfo = { fullName, studentId, classCode };
+  document.getElementById('disp-name').textContent = fullName;
+  document.getElementById('disp-sid').textContent = studentId;
+  document.getElementById('disp-class').textContent = classCode;
+
+  document.getElementById('registration').style.display = 'none';
+  document.getElementById('exam').style.display = 'block';
+
+  // Thời gian làm bài = min(thời lượng cấu hình, thời gian còn lại đến khi đóng cổng thi)
+  let durationSec = (examWindow && examWindow.durationMinutes ? examWindow.durationMinutes : 60) * 60;
+  if (examWindow && examWindow.end) {
+    const remainToClose = Math.floor((new Date(examWindow.end).getTime() - serverDate().getTime()) / 1000);
+    if (remainToClose > 0) durationSec = Math.min(durationSec, remainToClose);
+  }
+  timeLeft = durationSec;
+
+  buildExam();
+  startTimer();
+  window.scrollTo(0, 0);
+}
+
+// ── BUILD EXAM UI ──
+function buildExam() {
+  const nav = document.getElementById('qNav');
+  const container = document.getElementById('questionsContainer');
+  nav.innerHTML = '';
+  container.innerHTML = '';
+
+  QUESTIONS.forEach((q, i) => {
+    const num = i + 1;
+
+    // Nav button
+    const btn = document.createElement('div');
+    btn.className = 'q-nav-btn';
+    btn.id = `nav-${num}`;
+    btn.textContent = num;
+    btn.onclick = () => document.getElementById(`q-${num}`).scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(btn);
+
+    // Question card
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${num}`;
+    card.innerHTML = `
+      <div class="q-num">Câu ${num}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${['A','B','C','D'].map(opt => `
+          <label class="option-label" id="lbl-${num}-${opt}">
+            <input type="radio" name="q${num}" value="${opt}" onchange="selectAnswer(${num},'${opt}')">
+            <span><strong>${opt}.</strong> ${q.opts[opt]}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Re-render math after DOM update
+  setTimeout(() => {
+    if (window.renderMathInElement) {
+      renderMathInElement(container, {
+        delimiters: [
+          {left: '$', right: '$', display: false},
+          {left: '$$', right: '$$', display: true}
+        ]
+      });
+    }
+  }, 100);
+}
+
+function selectAnswer(num, opt) {
+  answers[num] = opt;
+  ['A','B','C','D'].forEach(o => {
+    document.getElementById(`lbl-${num}-${o}`).classList.toggle('selected', o === opt);
+  });
+  document.getElementById(`nav-${num}`).classList.add('answered');
+  document.getElementById(`q-${num}`).classList.remove('unanswered-highlight');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  const pct = (count / QUESTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Đã trả lời: ${count} / ${QUESTIONS.length}`;
+}
+
+// ── TIMER ──
+function renderTimer(el) {
+  const h = Math.floor(timeLeft / 3600);
+  const m = Math.floor((timeLeft % 3600) / 60).toString().padStart(2,'0');
+  const s = (timeLeft % 60).toString().padStart(2,'0');
+  el.textContent = h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+  el.className = 'timer' + (timeLeft <= 600 ? ' warning' : '') + (timeLeft <= 120 ? ' danger' : '');
+}
+
+function startTimer() {
+  const el = document.getElementById('timer');
+  renderTimer(el);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    renderTimer(el);
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(true); }
+  }, 1000);
+}
+
+// Khởi tạo: kiểm tra khung giờ thi khi tải trang
+initWindow();
+
+// ── SUBMIT ──
+async function submitExam(autoSubmit = false) {
+  const unanswered = QUESTIONS.map((_,i) => i+1).filter(n => !answers[n]);
+
+  if (!autoSubmit && unanswered.length > 0) {
+    const warn = document.getElementById('unansWarn');
+    warn.style.display = 'block';
+    warn.innerHTML = `<strong>Bạn chưa trả lời ${unanswered.length} câu:</strong> Câu ${unanswered.slice(0,20).join(', ')}${unanswered.length > 20 ? '...' : ''}. Bạn có muốn nộp bài không?`;
+    unanswered.forEach(n => document.getElementById(`q-${n}`).classList.add('unanswered-highlight'));
+
+    const confirmBtn = document.getElementById('confirmSubmitBtn');
+    if (!confirmBtn) {
+      const btn = document.createElement('button');
+      btn.id = 'confirmSubmitBtn';
+      btn.className = 'btn btn-primary';
+      btn.style.cssText = 'max-width:320px;margin-top:12px;background:#e02424';
+      btn.textContent = 'Xác nhận nộp bài dù còn câu bỏ trống';
+      btn.onclick = () => submitExam(true);
+      document.querySelector('.submit-area').appendChild(btn);
+    }
+    document.getElementById(`q-${unanswered[0]}`).scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.querySelector('.submit-area .btn-primary').disabled = true;
+  document.querySelector('.submit-area .btn-primary').textContent = 'Đang nộp bài...';
+
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...studentInfo, answers })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || 'Lỗi khi nộp bài.');
+      return;
+    }
+
+    showResults(data);
+  } catch(e) {
+    alert('Lỗi kết nối. Vui lòng thử lại.');
+    document.querySelector('.submit-area .btn-primary').disabled = false;
+    document.querySelector('.submit-area .btn-primary').textContent = 'Nộp bài';
+  }
+}
+
+// ── RESULTS ──
+function showResults(data) {
+  document.getElementById('exam').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+
+  const { score, correct_count, total, detail } = data;
+
+  document.getElementById('res-score').textContent = score.toFixed(2);
+  document.getElementById('res-detail').textContent = `${correct_count} / ${total} câu đúng`;
+  document.getElementById('res-name').textContent = studentInfo.fullName;
+  document.getElementById('res-sid').textContent = studentInfo.studentId;
+  document.getElementById('res-class').textContent = studentInfo.classCode;
+  document.getElementById('res-time').textContent = new Date().toLocaleString('vi-VN');
+
+  let grade, gradeClass;
+  if (score >= 8.5) { grade = 'Xuất sắc (A)'; gradeClass = 'grade-A'; }
+  else if (score >= 7.0) { grade = 'Khá (B)'; gradeClass = 'grade-B'; }
+  else if (score >= 5.0) { grade = 'Trung bình (C)'; gradeClass = 'grade-C'; }
+  else { grade = 'Không đạt (D)'; gradeClass = 'grade-D'; }
+
+  const badge = document.getElementById('res-grade');
+  badge.textContent = grade;
+  badge.className = `grade-badge ${gradeClass}`;
+
+  const container = document.getElementById('resultItems');
+  container.innerHTML = '';
+
+  for (let q = 1; q <= total; q++) {
+    const d = detail[q];
+    const item = document.createElement('div');
+    item.className = `result-item ${d.isCorrect ? 'correct' : 'wrong'}`;
+    item.innerHTML = `
+      <div class="ri-header">
+        <div class="ri-qnum">Câu ${q}</div>
+        <div class="ri-badge">${d.isCorrect ? '✓ Đúng' : '✗ Sai'}</div>
+      </div>
+      <div class="ri-answers">
+        Bạn chọn: <span class="${d.isCorrect ? 'ans-correct' : 'ans-wrong'}">${d.student || '(bỏ trống)'}</span>
+        ${!d.isCorrect ? ` &nbsp;|&nbsp; Đáp án đúng: <span class="ans-correct">${d.correct}</span>` : ''}
+      </div>
+    `;
+    container.appendChild(item);
+  }
+
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>

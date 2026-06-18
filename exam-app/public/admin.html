@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Kết Quả Thi</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f3f4f6; color: #111827; }
+  header { background: #1a56db; color: white; padding: 16px 24px; }
+  header h1 { font-size: 1.2rem; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  .login-card { background: white; border-radius: 12px; padding: 28px; max-width: 400px; margin: 60px auto; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .login-card h2 { margin-bottom: 18px; color: #1a56db; }
+  input { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: .95rem; margin-bottom: 12px; }
+  input:focus { outline: none; border-color: #1a56db; }
+  .btn { padding: 10px 24px; background: #1a56db; color: white; border: none; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn:hover { background: #1341a8; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat-chip { background: white; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .stat-chip .num { font-size: 2rem; font-weight: 800; color: #1a56db; }
+  .stat-chip .lbl { font-size: .8rem; color: #6b7280; margin-top: 4px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar input { width: auto; flex: 1; min-width: 180px; margin-bottom: 0; }
+  .btn-sm { padding: 8px 16px; width: auto; font-size: .85rem; }
+  .btn-green { background: #057a55; }
+  .btn-green:hover { background: #046144; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  th { background: #1a56db; color: white; padding: 12px 14px; text-align: left; font-size: .85rem; white-space: nowrap; }
+  td { padding: 11px 14px; font-size: .88rem; border-bottom: 1px solid #f3f4f6; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .score-pill { display: inline-block; padding: 3px 10px; border-radius: 10px; font-weight: 700; font-size: .82rem; }
+  .s-A { background: #d1fae5; color: #065f46; }
+  .s-B { background: #dbeafe; color: #1e40af; }
+  .s-C { background: #fef3c7; color: #92400e; }
+  .s-D { background: #fee2e2; color: #991b1b; }
+  #main { display: none; }
+  .err { color: #e02424; font-size: .85rem; margin-top: 6px; }
+  .config-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .cfg-label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+  .config-card input { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<header><h1>Trang Quản Trị — Kết Quả Thi</h1></header>
+<div class="container">
+
+  <div class="login-card" id="loginCard">
+    <h2>Đăng nhập Admin</h2>
+    <input type="password" id="tokenInput" placeholder="Nhập mật khẩu admin..." onkeydown="if(event.key==='Enter')login()">
+    <button class="btn" onclick="login()">Đăng nhập</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="main">
+    <div class="config-card">
+      <h2 style="font-size:1.05rem;color:#1a56db;margin-bottom:14px;">Cấu hình khung giờ làm bài</h2>
+      <div class="config-grid">
+        <div>
+          <label class="cfg-label">Thời gian mở (bắt đầu)</label>
+          <input type="datetime-local" id="cfgStart">
+        </div>
+        <div>
+          <label class="cfg-label">Thời gian đóng (kết thúc)</label>
+          <input type="datetime-local" id="cfgEnd">
+        </div>
+        <div>
+          <label class="cfg-label">Thời lượng làm bài (phút)</label>
+          <input type="number" id="cfgDuration" min="1" value="60">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-sm" onclick="saveConfig()">Lưu cấu hình</button>
+        <button class="btn btn-sm" style="background:#6b7280" onclick="clearWindow()">Xóa giới hạn giờ</button>
+        <span id="cfgStatus" style="font-size:.85rem;"></span>
+      </div>
+      <p style="font-size:.8rem;color:#6b7280;margin-top:10px;">
+        Để trống cả hai mốc thời gian = sinh viên làm bài bất cứ lúc nào. Thời lượng làm bài là đồng hồ đếm ngược cho mỗi sinh viên (sẽ tự rút ngắn nếu sát giờ đóng).
+      </p>
+    </div>
+
+    <div class="stats" id="statsRow"></div>
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="Tìm theo tên, MSSV, lớp..." oninput="renderTable()">
+      <button class="btn btn-sm btn-green" onclick="exportCSV()">Xuất CSV</button>
+      <button class="btn btn-sm" onclick="loadResults()">Làm mới</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Họ và tên</th>
+          <th>MSSV</th>
+          <th>Lớp</th>
+          <th>Điểm</th>
+          <th>Số câu đúng</th>
+          <th>Xếp loại</th>
+          <th>Thời gian nộp</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+<script>
+let token = '';
+let allData = [];
+
+async function login() {
+  token = document.getElementById('tokenInput').value;
+  const ok = await loadResults();
+  if (ok) {
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('main').style.display = 'block';
+  }
+}
+
+async function loadResults() {
+  try {
+    const res = await fetch('/api/results', { headers: { 'x-admin-token': token } });
+    if (!res.ok) { document.getElementById('loginErr').textContent = 'Sai mật khẩu.'; return false; }
+    allData = await res.json();
+    renderStats();
+    renderTable();
+    loadConfig();
+    return true;
+  } catch(e) {
+    document.getElementById('loginErr').textContent = 'Lỗi kết nối.';
+    return false;
+  }
+}
+
+// ── EXAM WINDOW CONFIG ──
+// Chuyển ISO (UTC) -> chuỗi cho input datetime-local (giờ địa phương)
+function isoToLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = n => n.toString().padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+async function loadConfig() {
+  try {
+    const res = await fetch('/api/exam-window');
+    const cfg = await res.json();
+    document.getElementById('cfgStart').value = isoToLocalInput(cfg.start);
+    document.getElementById('cfgEnd').value = isoToLocalInput(cfg.end);
+    document.getElementById('cfgDuration').value = cfg.durationMinutes || 60;
+    const status = document.getElementById('cfgStatus');
+    if (cfg.start || cfg.end) {
+      status.textContent = cfg.open ? '● Đang mở' : (cfg.reason === 'before' ? '○ Chưa đến giờ' : '○ Đã đóng');
+      status.style.color = cfg.open ? '#057a55' : '#e02424';
+    } else {
+      status.textContent = '● Không giới hạn giờ';
+      status.style.color = '#057a55';
+    }
+  } catch(e) {}
+}
+
+async function saveConfig() {
+  const startVal = document.getElementById('cfgStart').value;
+  const endVal = document.getElementById('cfgEnd').value;
+  const duration = parseInt(document.getElementById('cfgDuration').value, 10) || 60;
+
+  // datetime-local -> ISO (giờ địa phương được chuyển sang UTC tự động)
+  const body = {
+    start: startVal ? new Date(startVal).toISOString() : null,
+    end: endVal ? new Date(endVal).toISOString() : null,
+    durationMinutes: duration
+  };
+
+  const status = document.getElementById('cfgStatus');
+  try {
+    const res = await fetch('/api/exam-window', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) { status.textContent = data.error || 'Lỗi lưu cấu hình.'; status.style.color = '#e02424'; return; }
+    status.textContent = '✓ Đã lưu!'; status.style.color = '#057a55';
+    setTimeout(loadConfig, 800);
+  } catch(e) {
+    status.textContent = 'Lỗi kết nối.'; status.style.color = '#e02424';
+  }
+}
+
+function clearWindow() {
+  document.getElementById('cfgStart').value = '';
+  document.getElementById('cfgEnd').value = '';
+  saveConfig();
+}
+
+function grade(score) {
+  if (score >= 8.5) return { label: 'Xuất sắc (A)', cls: 's-A' };
+  if (score >= 7.0) return { label: 'Khá (B)', cls: 's-B' };
+  if (score >= 5.0) return { label: 'Trung bình (C)', cls: 's-C' };
+  return { label: 'Không đạt (D)', cls: 's-D' };
+}
+
+function renderStats() {
+  const total = allData.length;
+  const avg = total ? (allData.reduce((s,r) => s + r.score, 0) / total).toFixed(2) : '—';
+  const pass = allData.filter(r => r.score >= 5).length;
+  const max = total ? Math.max(...allData.map(r => r.score)).toFixed(2) : '—';
+  const min = total ? Math.min(...allData.map(r => r.score)).toFixed(2) : '—';
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-chip"><div class="num">${total}</div><div class="lbl">Tổng sinh viên</div></div>
+    <div class="stat-chip"><div class="num">${avg}</div><div class="lbl">Điểm trung bình</div></div>
+    <div class="stat-chip"><div class="num">${pass}</div><div class="lbl">Đạt (≥ 5 điểm)</div></div>
+    <div class="stat-chip"><div class="num">${total - pass}</div><div class="lbl">Không đạt</div></div>
+    <div class="stat-chip"><div class="num">${max}</div><div class="lbl">Điểm cao nhất</div></div>
+    <div class="stat-chip"><div class="num">${min}</div><div class="lbl">Điểm thấp nhất</div></div>
+  `;
+}
+
+function renderTable() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const rows = allData.filter(r =>
+    r.full_name.toLowerCase().includes(q) ||
+    r.student_id.toLowerCase().includes(q) ||
+    r.class_code.toLowerCase().includes(q)
+  );
+
+  const tbody = document.getElementById('tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7280;padding:24px">Không có dữ liệu.</td></tr>'; return; }
+
+  tbody.innerHTML = rows.map((r, i) => {
+    const g = grade(r.score);
+    const dt = new Date(r.submitted_at).toLocaleString('vi-VN');
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${r.full_name}</strong></td>
+      <td>${r.student_id}</td>
+      <td>${r.class_code}</td>
+      <td><strong>${r.score.toFixed(2)}</strong></td>
+      <td>${r.correct_count} / 50</td>
+      <td><span class="score-pill ${g.cls}">${g.label}</span></td>
+      <td>${dt}</td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV() {
+  const header = 'STT,Họ và tên,MSSV,Mã lớp,Điểm,Số câu đúng,Xếp loại,Thời gian nộp\n';
+  const rows = allData.map((r, i) => {
+    const g = grade(r.score).label;
+    const dt = new Date(r.submitted_at).toLocaleString('vi-VN');
+    return `${i+1},"${r.full_name}","${r.student_id}","${r.class_code}",${r.score.toFixed(2)},${r.correct_count},"${g}","${dt}"`;
+  }).join('\n');
+
+  const blob = new Blob(['﻿' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ket_qua_thi_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+</script>
+</body>
+</html>
