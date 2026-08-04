@@ -1,0 +1,98 @@
+BÀI 01. MỆNH ĐỀ - ĐỀ SỐ 02
+(Đề thi gồm: 12 câu trắc nghiệm, 04 câu đúng-sai, 06 câu trả lời ngắn)
+Biên soạn theo chương trình GDPT 2018 của BGD - Thời gian làm bài: 90 phút
+Đề kiểm tra theo bài chuyên đề mệnh đề và tập hợpPHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Mỗi câu hỏi thí sinh chỉ chọn một phương án.Câu 1: Trong các câu sau, câu nào là mệnh đề
+A. Số 2 là số chẵn.
+B. Trời hôm nay mát quá!.
+C. Bạn có thích học toán không?.
+D. Bạn bao nhiêu tuổi?.Câu 2: Trong các câu sau, câu nào không là mệnh đề
+A. $10^2$ là số chia hết cho $5$.
+B. Hình thoi có bốn góc bằng nhau.
+C. Bạn ăn cơm chưa?.
+D. Hình vuông có bốn cạnh bằng nhau.Câu 3: Cho mệnh đề $P$: "$\forall x \in \mathbb{R}: x^2 + 1 > 0$". Mệnh đề phủ định của mệnh đề $P$ là
+A. $\overline{P}$: "$\forall x \in \mathbb{R}: x^2 + 1 = 0$".
+B. $\overline{P}$: "$\exists x \in \mathbb{R}: x^2 + 1 < 0$".
+C. $\overline{P}$: "$\forall x \in \mathbb{R}: x^2 + 1 \le 0$".
+D. $\overline{P}$: "$\exists x \in \mathbb{R}: x^2 + 1 \le 0$".Câu 4: Cho mệnh đề đúng: $A \Rightarrow B$. Phát biểu nào sau đây không thể dùng để phát biểu mệnh đề $A \Rightarrow B$?
+A. Nếu $A$ thì $B$.
+B. $A$ kéo theo $B$.
+C. $A$ là điều kiện đủ để có $B$.
+D. $A$ là điều kiện cần để có $B$.Câu 5: Cho mệnh đề kéo theo: "Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?
+A. "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau".
+B. "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau."
+C. "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau".
+D. "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau."Câu 6: Cho hai mệnh đề: $P$: "Tứ giác $ABCD$ là hình vuông"; $Q$: "Tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau". Mệnh đề nào sau đây là phát biểu của mệnh đề $P \Leftrightarrow Q$?
+A. "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật".
+B. "Nếu tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau thì tứ giác $ABCD$ là hình vuông".
+C. "Nếu tứ giác $ABCD$ là hình vuông thì tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau".
+D. "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau".Câu 7: Cho các mệnh đề sau. Tìm mệnh đề đúng?
+A. Điều kiện cần và đủ để một số tự nhiên chia hết cho $12$ là số đó chia hết cho $4$.
+B. Điều kiện cần và đủ để tứ giác là hình vuông là nó có hai đường chéo vuông góc.
+C. Điều kiện cần và đủ để $a + b$ là số chẵn là $a$ và $b$ đều là số chẵn.
+D. Điều kiện cần và đủ để $a.b$ là số lẻ là $a, b$ đều lẻ.Câu 8: Mệnh đề chứa biến $P$: "$x + 4 = 0$" trở thành một mệnh đề đúng với.
+A. $x = 4$.
+B. $x = -1$.
+C. $x = 1$.
+D. $x = -4$.Câu 9: Trong các khẳng định sau, khẳng định nào đúng với mọi giá trị của $x$?
+A. $3x > x$.
+B. $3x < x$.
+C. $3x^2 > x^2$.
+D. $3 + x > 1 + x$.Câu 10: Cho mệnh đề: "Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?
+A. "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau".
+B. "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau."
+C. "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau".
+D. "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau."Câu 11: Mệnh đề "Có ít nhất một số tự nhiên khác $0$" mô tả mệnh đề nào dưới đây?
+A. $\forall x \in \mathbb{N}: x \neq 0$.
+B. $\exists x \in \mathbb{N}: x = 0$.
+C. $\exists x \in \mathbb{Z}: x \neq 0$.
+D. $\exists x \in \mathbb{N}: x \neq 0$.Câu 12: Mệnh đề nào sau đây là đúng?
+A. "$\forall n \in \mathbb{N}: n^2 + 3n = 4$".
+B. "$\forall n \in \mathbb{N}: n^2 > 0$".
+C. "$\forall n \in \mathbb{N}: n^2 - 4 = 0$".
+D. "$\forall n \in \mathbb{N}: 2n + 1$ là số lẻ".
+
+PHẦN II. Câu trắc nghiệm đúng sai. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.Câu 1: Xét tính đúng sai của các mệnh đề sau:
+a) Việt Nam là quốc gia thuộc Châu Á.
+b) $\sqrt{5}$ là số vô tỉ.
+c) Phương trình $x^2 + 3 = 0$ có nghiệm.
+d) Hai đường chéo của một hình bình hành bằng nhau.Câu 2: Xét tính đúng sai của các mệnh đề sau:
+a) Nếu $a$ và $b$ là các số lẻ thì $a + b$ là số chẵn.
+b) Nếu $x$ chia hết cho 3 thì $x$ chia hết cho 6.
+c) Nếu tứ giác $ABCD$ là hình thoi thì tứ giác $ABCD$ có hai đường chéo vuông góc với nhau.
+d) Nếu $a < b$ thì $a^2 < b^2$.Câu 3: Xét tính đúng sai của các mệnh đề sau:
+a) $2n + 1$ là số tự nhiên lẻ với $n$ là số tự nhiên.
+b) $p$ là số lẻ với $p$ là số nguyên tố.
+c) Số tự nhiên $n$ chia hết cho 6 thì chia hết cho 2 và 3.
+d) Số $2^n$ là số chẵn với $n$ là số tự nhiên.Câu 4: Xét tính đúng sai của các mệnh đề sau:
+a) $n(n+1)$ là số chẵn với $n$ là số tự nhiên.
+b) $n(n+2)$ chia hết cho $8$ với $n$ là số tự nhiên.
+c) $n^3 + 5n$ chia hết cho $6$ với $n$ là số tự nhiên.
+d) $25^n + 33^n - 2^{3n} - 4^{2n}$ chia hết cho $17$ với $n$ là số tự nhiên.
+
+PHẦN III. Câu trắc nghiệm trả lời ngắn.Câu 1: Tìm tất cả các giá trị thực của $x$ để mệnh đề $P$: "$x^2 + 5x + 4 = 0$" là mệnh đề sai?Câu 2: Có bao nhiêu số nguyên $n$ để $P(n)$: "$2n^3 + n^2 + 7n + 1$ chia hết cho $2n - 1$" là mệnh đề đúng?Câu 3: Cho các mệnh đề: $A$: "Nếu tam giác $ABC$ là tam giác đều có cạnh bằng $a$, đường cao là $h$ thì $h = \dfrac{a\sqrt{3}}{2}$". $B$: "Tứ giác có bốn cạnh bằng nhau là hình vuông". $C$: "$15$ là số nguyên tố". $D$: "$\sqrt{125}$ là một số nguyên". Hãy cho biết trong các mệnh đề sau có bao nhiêu mệnh đề sai: $A \Rightarrow B$, $B \Rightarrow C$, $A \Rightarrow D$.Câu 4: Xét mệnh đề $P$: "Cho $n$ là số nguyên tố lớn nhất nhỏ hơn $10$" và mệnh đề $Q$: "Cho $M$ là số nguyên dương nhỏ nhất thỏa mãn: $M > n^2$". Biết mệnh đề kéo theo $P \Rightarrow Q$ là đúng. Xác định $M$ thỏa mãn.Câu 5: Cho mệnh đề $P$: "$x^2 + x + 3$ là số dương với $x$ là số thực" và các mệnh đề sau: $A$: "$x^2 + x + 3$ là số không dương với $x$ là số thực". $B$: "$x^2 + x + 3$ là số âm với $x$ là số thực". $C$: "$x^2 + x + 3$ là số không âm với $x$ là số thực". Hãy cho biết có bao nhiêu mệnh đề là mệnh đề phủ định của mệnh đề $P$?Câu 6: Trong các mệnh đề sau đây, có bao nhiêu mệnh đề nào sai? $A$: "$\exists x \in \mathbb{Z}, 2x^2 - 32 = 0$". $B$: "$\exists n \in \mathbb{N}, (n^2 + 11n + 2)$ chia hết cho $11$". $C$: "Tồn tại số nguyên tố chia hết cho $5$". $D$: "$\exists n \in \mathbb{N}, (n^2 + 1)$ chia hết cho $4$".
+
+
+ĐÁP ÁN
+
+PHẦN I. Trắc nghiệm nhiều phương án lựa chọn
+Câu,Đáp án,Câu,Đáp án,Câu,Đáp án
+1,A,5,D,9,D
+2,C,6,D,10,D
+3,D,7,D,11,D
+4,D,8,D,12,D
+
+PHẦN II. Trắc nghiệm đúng sai
+Câu,a),b),c),d)
+1,Đúng,Đúng,Sai,Sai
+2,Đúng,Sai,Đúng,Sai
+3,Đúng,Sai,Đúng,Sai
+4,Đúng,Sai,Đúng,Đúng
+
+PHẦN III. Trắc nghiệm trả lời ngắn
+Câu,Đáp án
+1,$x \neq -1; x \neq -4$
+2,4
+3,2
+4,50
+5,1
+6,1

@@ -18,7 +18,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]', 'utf8');
 // config: { start: ISO string|null, end: ISO string|null, durationMinutes: number }
 if (!fs.existsSync(CONFIG_FILE)) {
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ start: null, end: null, durationMinutes: 60 }, null, 2), 'utf8');
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ start: null, end: null, durationMinutes: 90 }, null, 2), 'utf8');
 }
 
 function readData() {
@@ -32,7 +32,7 @@ function writeData(data) {
 
 function readConfig() {
   try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); }
-  catch { return { start: null, end: null, durationMinutes: 60 }; }
+  catch { return { start: null, end: null, durationMinutes: 90 }; }
 }
 
 function writeConfig(cfg) {
@@ -105,13 +105,40 @@ function examWindowStatus() {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const ANSWER_KEY = {
-  1:'B',2:'C',3:'A',4:'B',5:'B',6:'C',7:'C',8:'C',9:'C',10:'B',
-  11:'A',12:'C',13:'C',14:'B',15:'B',16:'B',17:'C',18:'B',19:'C',20:'B',
-  21:'A',22:'C',23:'B',24:'C',25:'C',26:'A',27:'B',28:'A',29:'B',30:'B',
-  31:'B',32:'B',33:'B',34:'C',35:'A',36:'B',37:'A',38:'B',39:'A',40:'B',
-  41:'B',42:'A',43:'B',44:'C',45:'B',46:'C',47:'A',48:'C',49:'B',50:'C'
+// ── ĐÁP ÁN — Đề 02: Bài 01 Mệnh đề ──
+// Phần I: 12 câu trắc nghiệm A/B/C/D
+const PART1_KEY = {
+  1:'A',2:'C',3:'D',4:'D',5:'D',6:'D',
+  7:'D',8:'D',9:'D',10:'D',11:'D',12:'D'
 };
+// Phần II: 4 câu Đúng/Sai, mỗi câu 4 ý (D = Đúng, S = Sai)
+const PART2_KEY = {
+  1:{a:'D',b:'D',c:'S',d:'S'},
+  2:{a:'D',b:'S',c:'D',d:'S'},
+  3:{a:'D',b:'S',c:'D',d:'S'},
+  4:{a:'D',b:'S',c:'D',d:'D'}
+};
+// Phần III: 6 câu. Câu 1 là câu CHỌN (A–D) để chấm chính xác tuyệt đối;
+// các câu 2–6 là trả lời ngắn (số), nhận nhiều cách gõ (đã chuẩn hoá).
+const PART3_CHOICE_KEY = { 1: 'A' };            // câu chọn → đáp án đúng là A
+const PART3_KEY = {
+  1:'A. $x \\neq -1$ và $x \\neq -4$',
+  2:'4', 3:'2', 4:'50', 5:'1', 6:'1'
+};
+const PART3_ACCEPT = {
+  2:['4'], 3:['2'], 4:['50'], 5:['1'], 6:['1']
+};
+const TOTAL_QUESTIONS = 12 + 4 + 6; // = 22
+
+// Chuẩn hoá câu trả lời ngắn: bỏ khoảng trắng, thường hoá, gộp dấu, đồng nhất dấu.
+function normShort(s) {
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[−–—]/g, '-')        // các loại dấu gạch/trừ Unicode → '-'
+    .replace(/≠|!=|<>/g, '#')      // đồng nhất ký hiệu "khác" → '#'
+    .replace(/[,]/g, ';');         // dấu phẩy ngăn cách → ';'
+}
 
 // Public: exam window status (for students)
 app.get('/api/exam-window', (req, res) => {
@@ -141,7 +168,7 @@ app.post('/api/exam-window', (req, res) => {
   const cfg = {
     start: start || null,
     end: end || null,
-    durationMinutes: Number.isFinite(dur) && dur > 0 ? Math.floor(dur) : 60
+    durationMinutes: Number.isFinite(dur) && dur > 0 ? Math.floor(dur) : 90
   };
   writeConfig(cfg);
   res.json({ ok: true, ...examWindowStatus() });
@@ -172,16 +199,70 @@ app.post('/api/submit', async (req, res) => {
     return res.status(403).json({ error: 'Chưa đến giờ làm bài.' });
   }
 
-  let correct_count = 0;
-  const total = Object.keys(ANSWER_KEY).length;
-  const detail = {};
+  const p1 = (answers && answers.p1) || {};
+  const p2 = (answers && answers.p2) || {};
+  const p3 = (answers && answers.p3) || {};
 
-  for (let q = 1; q <= total; q++) {
-    const studentAnswer = (answers[q] || '').toUpperCase();
-    const correct = ANSWER_KEY[q];
-    const isCorrect = studentAnswer === correct;
+  let correct_count = 0;
+  const total = TOTAL_QUESTIONS;
+  const detail = [];
+  const DS = v => (v === 'D' ? 'Đúng' : v === 'S' ? 'Sai' : '(trống)');
+
+  // Phần I — 12 câu trắc nghiệm A/B/C/D
+  for (let q = 1; q <= 12; q++) {
+    const student = (p1[q] || '').toUpperCase();
+    const correct = PART1_KEY[q];
+    const isCorrect = student === correct;
     if (isCorrect) correct_count++;
-    detail[q] = { student: studentAnswer, correct, isCorrect };
+    detail.push({
+      label: `Phần I · Câu ${q}`,
+      student: student || '(bỏ trống)',
+      correct, isCorrect
+    });
+  }
+
+  // Phần II — 4 câu Đúng/Sai, đúng khi CẢ 4 ý đều đúng
+  for (let q = 1; q <= 4; q++) {
+    const key = PART2_KEY[q];
+    const sub = p2[q] || {};
+    let allRight = true;
+    ['a','b','c','d'].forEach(k => {
+      if ((sub[k] || '').toUpperCase() !== key[k]) allRight = false;
+    });
+    if (allRight) correct_count++;
+    const studentStr = ['a','b','c','d']
+      .map(k => `${k}) ${DS((sub[k] || '').toUpperCase())}`).join('  ');
+    const correctStr = ['a','b','c','d']
+      .map(k => `${k}) ${DS(key[k])}`).join('  ');
+    detail.push({
+      label: `Phần II · Câu ${q}`,
+      student: studentStr,
+      correct: correctStr,
+      isCorrect: allRight
+    });
+  }
+
+  // Phần III — câu 1 là câu chọn (A–D), câu 2–6 là trả lời ngắn
+  for (let q = 1; q <= 6; q++) {
+    let isCorrect, studentDisp;
+    if (PART3_CHOICE_KEY[q]) {
+      const student = (p3[q] || '').toUpperCase();
+      isCorrect = student === PART3_CHOICE_KEY[q];
+      studentDisp = student || '(bỏ trống)';
+    } else {
+      const raw = p3[q] || '';
+      const norm = normShort(raw);
+      const accept = (PART3_ACCEPT[q] || []).map(normShort);
+      isCorrect = norm !== '' && accept.includes(norm);
+      studentDisp = raw.trim() || '(bỏ trống)';
+    }
+    if (isCorrect) correct_count++;
+    detail.push({
+      label: `Phần III · Câu ${q}`,
+      student: studentDisp,
+      correct: PART3_KEY[q],
+      isCorrect
+    });
   }
 
   const score = parseFloat(((correct_count / total) * 10).toFixed(2));

@@ -25,7 +25,8 @@
 const SECRET = 'doi-chuoi-bi-mat-nay';
 
 // Tên tab (sheet con) chứa kết quả. Tự tạo nếu chưa có.
-const SHEET_NAME = 'KetQua';
+// Đề 02 (Mệnh đề) lưu vào tab riêng để không lẫn với đề cũ (tab 'KetQua').
+const SHEET_NAME = 'KetQua_MenhDe_De02';
 
 function doPost(e) {
   const lock = LockService.getScriptLock();

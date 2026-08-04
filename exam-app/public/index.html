@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bài Kiểm Tra Trắc Nghiệm - Cơ Sở Tập Hợp và Logic Toán</title>
+<title>Bài 01. Mệnh đề — Đề số 02</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
@@ -100,18 +100,27 @@
   /* Question navigation grid */
   .q-nav {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
     gap: 6px;
     margin-bottom: 24px;
   }
   .q-nav-btn {
     padding: 7px 4px; border: 1.5px solid var(--border); border-radius: 6px;
-    background: white; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    background: white; cursor: pointer; font-size: 0.78rem; font-weight: 600;
     text-align: center; transition: all .15s;
   }
   .q-nav-btn:hover { border-color: var(--primary); color: var(--primary); }
   .q-nav-btn.answered { background: var(--primary); color: white; border-color: var(--primary); }
   .q-nav-btn.current { outline: 2px solid var(--warning); outline-offset: 1px; }
+
+  /* Part titles */
+  .part-title {
+    margin: 26px 0 12px; padding: 12px 18px;
+    background: linear-gradient(135deg, #1a56db, #2563eb);
+    color: white; border-radius: 10px;
+  }
+  .part-title h2 { font-size: 1.05rem; font-weight: 700; }
+  .part-title p { font-size: 0.82rem; opacity: .85; margin-top: 3px; }
 
   .question-card {
     background: var(--card);
@@ -134,6 +143,31 @@
   .option-label:hover { border-color: var(--primary); background: #eff6ff; }
   .option-label input[type=radio] { margin-top: 3px; flex-shrink: 0; accent-color: var(--primary); }
   .option-label.selected { border-color: var(--primary); background: #eff6ff; }
+
+  /* Đúng / Sai rows (Phần II) */
+  .ds-list { display: flex; flex-direction: column; gap: 10px; }
+  .ds-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; flex-wrap: wrap;
+  }
+  .ds-text { font-size: 0.92rem; line-height: 1.5; flex: 1 1 60%; min-width: 200px; }
+  .ds-choices { display: flex; gap: 8px; flex-shrink: 0; }
+  .ds-choices label {
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 20px;
+    font-size: 0.85rem; font-weight: 600; transition: all .15s; background: white;
+  }
+  .ds-choices label:hover { border-color: var(--primary); }
+  .ds-choices label input { accent-color: var(--primary); }
+  .ds-choices label.sel-true { border-color: var(--success); background: #ecfdf5; color: var(--success); }
+  .ds-choices label.sel-false { border-color: var(--danger); background: #fef2f2; color: var(--danger); }
+
+  /* Short answer input (Phần III) */
+  .short-input {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.98rem; transition: border-color .2s;
+  }
+  .short-input:focus { outline: none; border-color: var(--primary); }
 
   .submit-area { margin-top: 24px; text-align: center; }
   .unanswered-warning {
@@ -183,7 +217,7 @@
   }
   .correct .ri-badge { background: #bbf7d0; color: #065f46; }
   .wrong .ri-badge { background: #fecaca; color: #991b1b; }
-  .result-item .ri-answers { font-size: 0.85rem; color: var(--muted); }
+  .result-item .ri-answers { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
   .result-item .ri-answers span { font-weight: 600; }
   .result-item .ri-answers .ans-correct { color: var(--success); }
   .result-item .ri-answers .ans-wrong { color: var(--danger); }
@@ -195,14 +229,15 @@
     .card { padding: 18px 14px; }
     .result-info-grid { grid-template-columns: 1fr; }
     .exam-header { flex-direction: column; text-align: center; }
+    .ds-row { flex-direction: column; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>BỘ ĐỀ TRẮC NGHIỆM CƠ SỞ TẬP HỢP VÀ LOGIC TOÁN</h1>
-  <p>Trong chương trình môn Toán ở Tiểu học — 50 câu hỏi</p>
+  <h1>BÀI 01. MỆNH ĐỀ — ĐỀ SỐ 02</h1>
+  <p>12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn</p>
 </header>
 
 <div class="container">
@@ -256,7 +291,7 @@
       </div>
       <div>
         <div style="font-size:.78rem;opacity:.75;text-align:right;margin-bottom:2px">Thời gian còn lại</div>
-        <div class="timer" id="timer">60:00</div>
+        <div class="timer" id="timer">90:00</div>
       </div>
     </div>
 
@@ -264,7 +299,7 @@
       <div class="progress-bar-wrap">
         <div class="progress-bar" id="progressBar" style="width:0%"></div>
       </div>
-      <div class="progress-label" id="progressLabel">Đã trả lời: 0 / 50</div>
+      <div class="progress-label" id="progressLabel">Đã trả lời: 0 / 22</div>
 
       <div class="q-nav" id="qNav"></div>
     </div>
@@ -286,7 +321,7 @@
       <div style="font-size:.9rem;opacity:.75;margin-bottom:4px">Kết Quả Bài Thi</div>
       <div class="score-num" id="res-score">0.0</div>
       <div class="score-label">điểm / 10</div>
-      <div class="score-detail" id="res-detail">0 / 50 câu đúng</div>
+      <div class="score-detail" id="res-detail">0 / 22 câu đúng</div>
       <div class="grade-badge" id="res-grade"></div>
     </div>
 
@@ -308,215 +343,121 @@
 </div>
 
 <script>
-// ── QUESTIONS DATA ──
-const QUESTIONS = [
-  {
-    q: "Trong chương trình Toán tiểu học, để chỉ một đối tượng $a$ là một số thuộc tập hợp số tự nhiên $\\mathbb{N}$, ngôn ngữ toán học cao cấp dùng ký hiệu nào sau đây?",
-    opts: { A: "$a \\subset \\mathbb{N}$", B: "$a \\in \\mathbb{N}$", C: "$a \\supset \\mathbb{N}$", D: "$\\{a\\} \\in \\mathbb{N}$" }
-  },
-  {
-    q: "Một mệnh đề toán học là một câu khẳng định phản ánh một sự kiện toán học và có đặc trưng tối cao nào sau đây?",
-    opts: { A: "Luôn luôn mang tính chất thú vị, kích thích người học.", B: "Có thể vừa đúng vừa sai tùy thuộc vào tâm lý người đọc.", C: "Chỉ có thể nhận một trong hai giá trị chân trị rõ ràng: Đúng hoặc Sai.", D: "Phải có chứa ít nhất một biến số $x$." }
-  },
-  {
-    q: "Một quan hệ hai ngôi $R$ trên tập hợp $X$ được gọi là có tính chất phản xạ nếu:",
-    opts: { A: "Với mọi $x \\in X$, ta luôn có $x R x$.", B: "Với mọi $x, y \\in X$, nếu $x R y$ thì $y R x$.", C: "Với mọi $x, y, z \\in X$, nếu $x R y$ và $y R z$ thì $x R z$.", D: "Với mọi $x, y \\in X$, nếu $x R y$ và $y R x$ thì $x = y$." }
-  },
-  {
-    q: "Trong một định lý toán học dạng mệnh đề kéo theo đúng $P \\implies Q$, vị trí của phát biểu $P$ được gọi là:",
-    opts: { A: "Điều kiện cần để có $Q$.", B: "Điều kiện đủ để có $Q$.", C: "Điều kiện cần và đủ để có $Q$.", D: "Mệnh đề đảo của $Q$." }
-  },
-  {
-    q: "Bản chất của liên từ \"VÀ\" trong các phát biểu toán học tiểu học (ví dụ: \"Số vừa chia hết cho 2 và vừa chia hết cho 5\") tương ứng với phép toán tập hợp nào sau đây?",
-    opts: { A: "Phép hợp ($\\cup$)", B: "Phép giao ($\\cap$)", C: "Phép hiệu ($\\setminus$)", D: "Tích Đêcác ($\\times$)" }
-  },
-  {
-    q: "Trong các câu sau đây dùng trong lớp học tiểu học, câu nào KHÔNG phải là một mệnh đề toán học?",
-    opts: { A: "\"Số 12 là số chẵn.\"", B: "\"Hình tam giác có 3 cạnh.\"", C: "\"Học toán có lời văn khó quá!\"", D: "$5 + 3 = 9$" }
-  },
-  {
-    q: "Trong các quan hệ sau đây trong tập hợp số tự nhiên $\\mathbb{N}$ ở tiểu học, quan hệ nào có tính chất đối xứng?",
-    opts: { A: "Quan hệ \"nhỏ hơn\" ($<$)", B: "Quan hệ \"chia hết cho\" ($\\vdots$)", C: "Quan hệ \"bằng nhau\" ($=$)", D: "Quan hệ \"lớn hơn hoặc bằng\" ($\\ge$)" }
-  },
-  {
-    q: "Trong một định lý toán học dạng mệnh đề kéo theo đúng $P \\implies Q$, vị trí của phát biểu kết luận $Q$ được quy ước gọi là gì đối với $P$?",
-    opts: { A: "Điều kiện đủ để có $P$.", B: "Mệnh đề phủ định của $P$.", C: "Điều kiện cần để có $P$.", D: "Hàm chứa biến của $P$." }
-  },
-  {
-    q: "Trong SGK Toán lớp 2, có bài toán phối chọn trang phục trực quan: \"Bạn An có 2 chiếc áo màu khác nhau và 3 chiếc quần kiểu khác nhau. Hỏi An có bao nhiêu cách chọn một bộ quần áo?\". Bản chất toán học cao cấp của hoạt động này là học sinh đang thao tác trên các phần tử của:",
-    opts: { A: "Phép giao của hai tập hợp.", B: "Phép hiệu của hai tập hợp.", C: "Tích Đêcác của hai tập hợp ($A \\times B$).", D: "Phép hợp của hai tập hợp." }
-  },
-  {
-    q: "Phép toán phủ định của một mệnh đề $P$ (ký hiệu là $\\neg P$ hoặc $\\overline{P}$) tuân theo quy ước chân trị nào?",
-    opts: { A: "Nếu $P$ đúng thì $\\neg P$ đúng.", B: "Nếu $P$ sai thì $\\neg P$ đúng, nếu $P$ đúng thì $\\neg P$ sai.", C: "Chân trị của $\\neg P$ luôn luôn bằng chân trị của $P$.", D: "Toàn bộ phép phủ định luôn nhận giá trị bằng 0." }
-  },
-  {
-    q: "Ý nghĩa của tính chất bắc cầu của quan hệ thứ tự ($x \\le y$ và $y \\le z \\implies x \\le z$) được ứng dụng trực quan vào mạch kiến thức nào ở lớp 1 và lớp 2?",
-    opts: { A: "Bài toán đo và so sánh gián tiếp độ dài, khối lượng (Vật A nặng hơn vật B, vật B nặng hơn vật C $\\implies$ Vật A nặng hơn vật C).", B: "Bài toán vẽ hình vuông.", C: "Phép tính cộng có nhớ.", D: "Cấu trúc của bảng cửu chương." }
-  },
-  {
-    q: "Xét mệnh đề đúng sau: \"Nếu một số tự nhiên có chữ số tận cùng bằng 0 ($P$) thì số đó chia hết cho 5 ($Q$)\". Khẳng định nào sau đây là chính xác về mặt thuật ngữ logic sư phạm?",
-    opts: { A: "\"Có chữ số tận cùng bằng 0\" là điều kiện cần để số đó chia hết cho 5.", B: "\"Chia hết cho 5\" là điều kiện đủ để số đó có tận cùng bằng 0.", C: "\"Có chữ số tận cùng bằng 0\" là điều kiện đủ để số đó chia hết cho 5.", D: "Đây là hai mệnh đề tương đương hai chiều." }
-  },
-  {
-    q: "Cho tập hợp $A = \\{1, 2, 3\\}$. Khẳng định nào sau đây là sai về mặt ký hiệu tập hợp?",
-    opts: { A: "$2 \\in A$", B: "$\\{2\\} \\subset A$", C: "$\\{2\\} \\in A$", D: "$\\emptyset \\subset A$" }
-  },
-  {
-    q: "Trong nghiệp vụ sư phạm, khi yêu cầu học sinh lớp 4 phủ định mệnh đề lượng từ: \"Tất cả các học sinh lớp 4A đều biết bơi\", học sinh thường mắc bẫy ngôn ngữ và phủ định sai. Phát biểu nào sau đây là phủ định đúng theo logic toán học?",
-    opts: { A: "\"Tất cả các học sinh lớp 4A đều không biết bơi.\"", B: "\"Có ít nhất một học sinh lớp 4A không biết bơi.\"", C: "\"Mọi học sinh lớp 4A đều ghét bơi.\"", D: "\"Học sinh lớp 4A có em biết bơi, có em không.\"" }
-  },
-  {
-    q: "Một quan hệ hai ngôi được gọi là Quan hệ tương đương nếu nó thỏa mãn đồng thời ba tính chất nào sau đây?",
-    opts: { A: "Phản xạ, đối xứng, phản đối xứng.", B: "Phản xạ, đối xứng, bắc cầu.", C: "Đối xứng, phản đối xứng, bắc cầu.", D: "Phản xạ, phản đối xứng, bắc cầu." }
-  },
-  {
-    q: "Khi cho một mệnh đề kéo theo $P \\implies Q$, mệnh đề đảo của nó sẽ có dạng nào?",
-    opts: { A: "$\\neg P \\implies \\neg Q$", B: "$Q \\implies P$", C: "$\\neg Q \\implies \\neg P$", D: "$P \\iff Q$" }
-  },
-  {
-    q: "Bản chất của liên từ \"HOẶC\" trong bài toán: \"Tìm các số chia hết cho 2 hoặc chia hết cho 5\" tương ứng với phép toán tập hợp nào?",
-    opts: { A: "Phép giao ($\\cap$)", B: "Phép hiệu ($\\setminus$)", C: "Phép hợp ($\\cup$)", D: "Phần bù ($C_B A$)" }
-  },
-  {
-    q: "Mệnh đề phức hợp dạng Hội của hai mệnh đề $P$ và $Q$ (ký hiệu $P \\land Q$, đọc là \"$P$ và $Q$\") chỉ nhận giá trị ĐÚNG khi nào?",
-    opts: { A: "Chỉ cần một trong hai mệnh đề $P$ hoặc $Q$ đúng.", B: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng đúng.", C: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng sai.", D: "Khi mệnh đề tiền đề $P$ sai và kết luận $Q$ đúng." }
-  },
-  {
-    q: "Bản chất sư phạm của việc giáo viên hướng dẫn học sinh tiểu học \"gom nhóm\" hoặc \"phân loại\" các hình học (ví dụ: nhóm các hình có 4 cạnh vào một nhóm, nhóm các hình có 3 cạnh vào một nhóm) dựa trên cấu trúc toán học nào?",
-    opts: { A: "Quan hệ thứ tự.", B: "Một đơn ánh thuần túy.", C: "Quan hệ tương đương và phép phân hoạch tập hợp.", D: "Tích Đêcác loại trừ." }
-  },
-  {
-    q: "Một sai lầm kinh điển của học sinh tiểu học khi suy luận ngược là đánh đồng tính đúng đắn của mệnh đề thuận và mệnh đề đảo. Ví dụ: Học sinh biết \"Nếu là hình vuông thì có 4 cạnh bằng nhau\" là đúng, liền suy luận ngược lại \"Tứ giác có 4 cạnh bằng nhau chắc chắn là hình vuông\". Mệnh đề đảo này sai vì tứ giác đó có thể là hình gì?",
-    opts: { A: "Hình chữ nhật", B: "Hình thoi", C: "Hình thang cân", D: "Hình tròn" }
-  },
-  {
-    q: "Khẳng định nào sau đây là đúng khi nói về tập hợp rỗng ($\\emptyset$)?",
-    opts: { A: "Tập rỗng là tập hợp không có phần tử nào và là tập con của mọi tập hợp.", B: "Tập rỗng là tập hợp chứa phần tử số 0.", C: "Ký hiệu $\\{\\emptyset\\}$ đại diện cho một tập hợp rỗng.", D: "Tập rỗng không thể là tập con của chính nó." }
-  },
-  {
-    q: "Mạch kiến thức về \"Dấu hiệu chia hết cho 6\" ở tiểu học: \"Một số chia hết cho 6 khi số đó chia hết cho 2 và chia hết cho 3\". Đây là minh chứng rõ nét nhất cho việc ứng dụng phép toán logic nào?",
-    opts: { A: "Phép Tuyển ($\\lor$)", B: "Phép Phủ định ($\\neg$)", C: "Phép Hội ($\\land$)", D: "Phép Kéo theo ($\\implies$)" }
-  },
-  {
-    q: "Một quan hệ hai ngôi được gọi là Quan hệ thứ tự nếu nó thỏa mãn đồng thời ba tính chất nào?",
-    opts: { A: "Phản xạ, đối xứng, bắc cầu.", B: "Phản xạ, phản đối xứng, bắc cầu.", C: "Đối xứng, phản đối xứng, bắc cầu.", D: "Không cần tính phản xạ, chỉ cần đối xứng và bắc cầu." }
-  },
-  {
-    q: "Mệnh đề tương đương (ký hiệu $P \\iff Q$) xuất hiện rất nhiều trong các định lý \"Dấu hiệu chia hết\" hai chiều ở toán lớp 4 (ví dụ dấu hiệu chia hết cho 9). Thuật ngữ ngôn ngữ học nào tương ứng với ký hiệu này?",
-    opts: { A: "\"Nếu... thì...\"", B: "\"Chỉ cần... là đủ...\"", C: "\"Khi và chỉ khi\" (hoặc \"Điều kiện cần và đủ là\")", D: "\"Bởi vì... nên...\"" }
-  },
-  {
-    q: "Khi hướng dẫn học sinh lớp 4 viết tập hợp các số tự nhiên chẵn nhỏ hơn 10 dưới dạng liệt kê, đáp án đúng là:",
-    opts: { A: "$A = \\{0, 2, 4, 6, 8, 10\\}$", B: "$A = \\{2, 4, 6, 8\\}$", C: "$A = \\{0, 2, 4, 6, 8\\}$", D: "$A = \\{1, 3, 5, 7, 9\\}$" }
-  },
-  {
-    q: "Mệnh đề phức hợp dạng Tuyển của hai mệnh đề $P$ và $Q$ (ký hiệu $P \\lor Q$, đọc là \"$P$ hoặc $Q$\") chỉ nhận giá trị SAI duy nhất trong trường hợp nào?",
-    opts: { A: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng sai.", B: "Khi cả hai mệnh đề thành phần $P$ và $Q$ cùng đúng.", C: "Khi có một mệnh đề đúng và một mệnh đề sai.", D: "Khi tiền đề đúng và kết luận sai." }
-  },
-  {
-    q: "Việc học sinh tiểu học biết sắp xếp một dãy số tự nhiên theo thứ tự \"từ bé đến lớn\" hoặc \"từ lớn đến bé\" là do tập hợp số tự nhiên $\\mathbb{N}$ được trang bị cấu trúc của:",
-    opts: { A: "Quan hệ tương đương.", B: "Quan hệ thứ tự (thứ tự tuyến tính/toàn phần).", C: "Cấu trúc một toàn ánh.", D: "Khái niệm tập hợp rỗng." }
-  },
-  {
-    q: "Quy tắc suy luận thuận chiều Modus Ponens (Quy tắc khẳng định) có cấu trúc: Nếu có $P \\implies Q$ đúng và biết thêm tiền đề $P$ đúng thì suy ra $Q$ đúng. Hãy chọn ví dụ ứng dụng quy tắc này trong lập luận toán lớp 3:",
-    opts: { A: "Nếu số chia hết cho 2 thì là số chẵn. Số 8 chia hết cho 2. Vậy số 8 là số chẵn.", B: "Nếu hình là hình vuông thì có 4 góc vuông. Tứ giác này không có 4 góc vuông. Vậy nó không phải hình vuông.", C: "An cao hơn Bình, Bình cao hơn Cường. Vậy An cao hơn Cường.", D: "Số 7 không phải là số chẵn vì nó lẻ." }
-  },
-  {
-    q: "Tập hợp các số tự nhiên lẻ trong SGK Toán lớp 3 thực chất có thể biểu diễn dưới dạng tính chất đặc trưng là:",
-    opts: { A: "$T = \\{x \\in \\mathbb{N} \\mid x = 2n,\\ n \\in \\mathbb{N}\\}$", B: "$T = \\{x \\in \\mathbb{N} \\mid x = 2n + 1,\\ n \\in \\mathbb{N}\\}$", C: "$T = \\{x \\in \\mathbb{N} \\mid x = 3n,\\ n \\in \\mathbb{N}\\}$", D: "$T = \\{x \\in \\mathbb{N} \\mid x = n + 1,\\ n \\in \\mathbb{N}\\}$" }
-  },
-  {
-    q: "Trong bài toán lớp 4: \"Trong các số: 10, 15, 22. Số nào chia hết cho 2 hoặc chia hết cho 5?\". Từ \"hoặc\" ở đây mang bản chất toán học là phép tuyển bao hàm. Số 10 thỏa mãn cả hai thuộc tính thì có được chọn không?",
-    opts: { A: "Không được chọn, vì từ \"hoặc\" bắt buộc chỉ được chọn một trong hai.", B: "Được chọn, vì phép tuyển trong toán học chấp nhận trường hợp cả hai cùng đúng.", C: "Không xác định được đúng sai.", D: "Chỉ chọn khi đề bài yêu cầu từ \"và\"." }
-  },
-  {
-    q: "Cho hai tập hợp $A$ và $B$. Một ánh xạ $f$ từ $A$ vào $B$ là một quy tắc cho tương ứng:",
-    opts: { A: "Mỗi phần tử của $A$ với ít nhất một phần tử của $B$.", B: "Mỗi phần tử của $A$ với duy nhất một phần tử của $B$.", C: "Mỗi phần tử của $B$ với duy nhất một phần tử của $A$.", D: "Nhiều phần tử của $A$ với nhiều phần tử của $B$ tự do." }
-  },
-  {
-    q: "Quy tắc suy luận Modus Tollens (Quy tắc bác bỏ) có cấu trúc: Nếu có $P \\implies Q$ đúng và biết thêm kết luận $Q$ bị sai ($\\neg Q$ đúng) thì suy ra tiền đề $P$ bắt buộc phải sai ($\\neg P$ đúng). Quy tắc này là nền tảng cốt lõi của phương pháp tư duy nào ở tiểu học?",
-    opts: { A: "Phương pháp thử và chọn trực giác.", B: "Phương pháp chứng minh phản chứng / loại trừ hình thức sơ cấp.", C: "Phương pháp tính ngược từ cuối.", D: "Phương pháp dùng sơ đồ đoạn thẳng." }
-  },
-  {
-    q: "Trong một lớp học tiểu học, có 20 em thích môn Toán, 15 em thích môn Tiếng Việt, và có 7 em thích cả hai môn. Dùng sơ đồ Venn, hãy tính tổng số học sinh thích ít nhất một trong hai môn Toán hoặc Tiếng Việt?",
-    opts: { A: "35 học sinh", B: "28 học sinh", C: "42 học sinh", D: "21 học sinh" }
-  },
-  {
-    q: "Mệnh đề Kéo theo (ký hiệu $P \\implies Q$, đọc là \"Nếu $P$ thì $Q$\") chỉ nhận giá trị SAI duy nhất khi nào?",
-    opts: { A: "Giả thiết $P$ sai và kết luận $Q$ sai.", B: "Giả thiết $P$ đúng và kết luận $Q$ đúng.", C: "Giả thiết $P$ đúng nhưng kết luận $Q$ lại sai (Nguyên nhân đúng nhưng kết quả sai).", D: "Giả thiết $P$ sai nhưng kết luận $Q$ đúng." }
-  },
-  {
-    q: "Bản chất toán học cao cấp của hành vi một đứa trẻ lớp 1 \"đếm số lượng đồ vật\" (tay chỉ vào từng quả táo trên bàn và đọc \"Một\", \"Hai\", \"Ba\") thực chất là trẻ đang:",
-    opts: { A: "Thiết lập một Song ánh từ tập hợp các quả táo thực tế đến một tập hợp con chuẩn gồm các số đếm $\\{1, 2, 3\\}$.", B: "Thực hiện một phép giao tập hợp ngầm.", C: "Thiết lập một quan hệ thứ tự phản xạ ngược.", D: "Lập bảng chân trị bằng lời nói." }
-  },
-  {
-    q: "Trong cấu trúc giải bài toán toán văn lớp 5 phức tạp: \"Để nhận ưu đãi, khách hàng phải mua từ 5kg cam trở lên (A) VÀ đi mua vào ngày thứ Bảy (B) HOẶC Chủ nhật (C)\". Sơ đồ biểu thức logic chuẩn xác của điều kiện này là:",
-    opts: { A: "$A \\lor (B \\land C)$", B: "$A \\land (B \\lor C)$", C: "$(A \\land B) \\lor C$", D: "$A \\implies (B \\land C)$" }
-  },
-  {
-    q: "Cho tập hợp $A$ là tập các số tự nhiên nhỏ hơn 10, tập hợp $B$ là tập các số tự nhiên chẵn nhỏ hơn 10. Phép toán hiệu $A \\setminus B$ sẽ cho ra tập hợp nào?",
-    opts: { A: "Tập hợp các số tự nhiên lẻ nhỏ hơn 10.", B: "Tập hợp rỗng.", C: "Tập hợp các số tự nhiên chẵn lớn hơn 10.", D: "Tập hợp tất cả số tự nhiên từ 0 đến 10." }
-  },
-  {
-    q: "Trong logic toán học, tại sao khi giả thiết $P$ mang giá trị Sai thì bất chấp kết luận $Q$ đúng hay sai, mệnh đề kéo theo $P \\implies Q$ vẫn được quy ước nhận chân trị Đúng?",
-    opts: { A: "Vì đây là một lỗi biên dịch của trình hệ thống máy tính.", B: "Vì một tiền đề sai không thể làm cho lời cam kết/hợp đồng nhân quả bị coi là vi phạm hay giả dối (Ví dụ giáo viên bảo: \"Nếu ngày mai trời mưa thì lớp nghỉ thể dục\", thực tế trời không mưa thì thầy giáo không hề nuốt lời).", C: "Vì kết luận $Q$ luôn làm chủ mệnh đề.", D: "Vì phép kéo theo thực chất là phép cộng đại số." }
-  },
-  {
-    q: "Một ánh xạ $f: A \\rightarrow B$ được gọi là một đơn ánh khi nào?",
-    opts: { A: "Mọi phần tử khác nhau của $A$ đều có ảnh khác nhau trong $B$ (nếu $x_1 \\neq x_2$ thì $f(x_1) \\neq f(x_2)$).", B: "Tập hợp ảnh của $A$ trùng hoàn toàn với tập hợp $B$.", C: "Có hai phần tử khác nhau của $A$ cùng nối vào một phần tử của $B$.", D: "Tập hợp $A$ phải là tập rỗng." }
-  },
-  {
-    q: "Quy tắc suy luận bắc cầu (Tam đoạn luận): Nếu $P \\implies Q$ đúng và $Q \\implies R$ đúng thì suy ra $P \\implies R$ đúng. Quy tắc này kiểm chứng tính logic vững chắc cho mạch kiến thức nào xuyên suốt từ lớp 1 đến lớp 5?",
-    opts: { A: "Các phép tính nhân chia phân số.", B: "Chuỗi lập luận so sánh bắc cầu về số học, độ dài, hình học, khối lượng.", C: "Việc đọc và phân tích biểu đồ hình quạt tròn.", D: "Kỹ năng bấm máy tính bỏ túi." }
-  },
-  {
-    q: "Để thực hiện được phép toán Phần bù của tập hợp $A$ trong tập hợp $B$ (ký hiệu $C_B A$), điều kiện tiên quyết giữa hai tập hợp là gì?",
-    opts: { A: "Tập hợp $A$ và tập hợp $B$ phải bằng nhau.", B: "Tập hợp $A$ phải là tập con của tập hợp $B$ ($A \\subset B$).", C: "Tập hợp $B$ phải là tập con của tập hợp $A$ ($B \\subset A$).", D: "Tập hợp $A$ và tập hợp $B$ phải giao nhau bằng rỗng." }
-  },
-  {
-    q: "Phát biểu nào sau đây đại diện cho biểu thức của Định luật De Morgan dùng để biến đổi phủ định của một phép hội?",
-    opts: { A: "$\\neg (P \\land Q) \\equiv \\neg P \\lor \\neg Q$", B: "$\\neg (P \\land Q) \\equiv \\neg P \\land \\neg Q$", C: "$\\neg (P \\lor Q) \\equiv \\neg P \\lor \\neg Q$", D: "$\\neg (P \\implies Q) \\equiv \\neg P \\implies \\neg Q$" }
-  },
-  {
-    q: "Khi mọi phần tử của tập đích $B$ đều có ít nhất một phần tử của tập nguồn $A$ nghịch ảnh đến (tức là $f(A) = B$), ánh xạ đó được gọi là gì?",
-    opts: { A: "Đơn ánh", B: "Toàn ánh", C: "Song ánh", D: "Quan hệ thứ tự" }
-  },
-  {
-    q: "Nếu tập hợp $A$ có $m$ phần tử và tập hợp $B$ có $n$ phần tử, thì Tích Đêcác $A \\times B$ sẽ có bao nhiêu phần tử?",
-    opts: { A: "$m + n$ phần tử", B: "$m - n$ phần tử", C: "$m \\times n$ phần tử", D: "$m^n$ phần tử" }
-  },
-  {
-    q: "\"Mệnh đề chứa biến\" là một câu khẳng định có chứa biến số, chưa thể xác định đúng sai ngay cho đến khi thay giá trị cụ thể của biến vào. Mối liên hệ mật thiết nhất của khái niệm này với mạch toán tiểu học là gì?",
-    opts: { A: "Bài toán tính chu vi hình tròn.", B: "Các bài toán dạng \"Tìm $x$\" (Ví dụ: $x + 3 = 8$ chính là một hàm mệnh đề/mệnh đề chứa biến).", C: "Biểu đồ cột thống kê.", D: "Phép chia có dư." }
-  },
-  {
-    q: "Một ánh xạ vừa là đơn ánh, vừa là toàn ánh thì được gọi là:",
-    opts: { A: "Hàm số bậc nhất", B: "Quan hệ tương đương", C: "Song ánh", D: "Khẳng định logic" }
-  },
-  {
-    q: "Trong chương trình Tiểu học, tập hợp các số tự nhiên khác 0 được ký hiệu là $\\mathbb{N}^*$. Mối quan hệ nào sau đây giữa $\\mathbb{N}$ và $\\mathbb{N}^*$ là đúng?",
-    opts: { A: "$\\mathbb{N}^* \\subset \\mathbb{N}$ và $\\mathbb{N} \\setminus \\mathbb{N}^* = \\{0\\}$", B: "$\\mathbb{N} \\subset \\mathbb{N}^*$", C: "$\\mathbb{N}^* \\cap \\mathbb{N} = \\emptyset$", D: "$\\mathbb{N}^* \\cup \\mathbb{N} = \\{0\\}$" }
-  },
-  {
-    q: "Khi học sinh lớp 1 học bài \"Bằng nhau, nhiều hơn, ít hơn\" bằng cách nối một-đối-một (nối mỗi chú thỏ với một củ cà rốt). Nếu không thừa ra chú thỏ nào và cũng không thừa ra củ cà rốt nào, trực quan này thể hiện cấu trúc nào?",
-    opts: { A: "Một đơn ánh nhưng không toàn ánh.", B: "Một toàn ánh nhưng không đơn ánh.", C: "Một song ánh (thể hiện hai tập hợp có cùng lực lượng/số lượng phần tử).", D: "Một quan hệ phản đối xứng." }
-  },
-  {
-    q: "Phương pháp trực quan hàng đầu được giáo viên tiểu học sử dụng để giải các bài toán đếm phức tạp (bài toán có lời văn chứa các từ \"đồng thời\", \"chỉ thích\", \"không thích\") là gì?",
-    opts: { A: "Lập bảng số liệu.", B: "Sử dụng Sơ đồ Venn để biểu diễn các tập hợp.", C: "Sử dụng sơ đồ đoạn thẳng.", D: "Sử dụng mô hình hình học không gian." }
-  },
-  {
-    q: "Gọi $A$ là tập hợp các số tự nhiên chia hết cho 2, $B$ là tập hợp các số tự nhiên chia hết cho 5. Tập hợp giao $A \\cap B$ chính là tập hợp các số tự nhiên chia hết cho số nào?",
-    opts: { A: "Chia hết cho 3", B: "Chia hết cho 7", C: "Chia hết cho 10", D: "Chia hết cho 2.5" }
-  }
+// ══════════════════════════════════════════════════════════
+//  DỮ LIỆU ĐỀ THI — Đề 02: Bài 01 Mệnh đề
+// ══════════════════════════════════════════════════════════
+
+// PHẦN I — 12 câu trắc nghiệm 4 phương án
+const PART1 = [
+  { q: "Trong các câu sau, câu nào là mệnh đề?", opts: {
+    A: "Số 2 là số chẵn.",
+    B: "Trời hôm nay mát quá!",
+    C: "Bạn có thích học toán không?",
+    D: "Bạn bao nhiêu tuổi?" } },
+  { q: "Trong các câu sau, câu nào không là mệnh đề?", opts: {
+    A: "$10^2$ là số chia hết cho $5$.",
+    B: "Hình thoi có bốn góc bằng nhau.",
+    C: "Bạn ăn cơm chưa?",
+    D: "Hình vuông có bốn cạnh bằng nhau." } },
+  { q: "Cho mệnh đề $P$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 > 0$\". Mệnh đề phủ định của mệnh đề $P$ là", opts: {
+    A: "$\\overline{P}$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 = 0$\".",
+    B: "$\\overline{P}$: \"$\\exists x \\in \\mathbb{R}: x^2 + 1 < 0$\".",
+    C: "$\\overline{P}$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 \\le 0$\".",
+    D: "$\\overline{P}$: \"$\\exists x \\in \\mathbb{R}: x^2 + 1 \\le 0$\"." } },
+  { q: "Cho mệnh đề đúng: $A \\Rightarrow B$. Phát biểu nào sau đây không thể dùng để phát biểu mệnh đề $A \\Rightarrow B$?", opts: {
+    A: "Nếu $A$ thì $B$.",
+    B: "$A$ kéo theo $B$.",
+    C: "$A$ là điều kiện đủ để có $B$.",
+    D: "$A$ là điều kiện cần để có $B$." } },
+  { q: "Cho mệnh đề kéo theo: \"Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau\". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?", opts: {
+    A: "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau.",
+    B: "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau.",
+    C: "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau.",
+    D: "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau." } },
+  { q: "Cho hai mệnh đề: $P$: \"Tứ giác $ABCD$ là hình vuông\"; $Q$: \"Tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau\". Mệnh đề nào sau đây là phát biểu của mệnh đề $P \\Leftrightarrow Q$?", opts: {
+    A: "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật.",
+    B: "Nếu tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau thì tứ giác $ABCD$ là hình vuông.",
+    C: "Nếu tứ giác $ABCD$ là hình vuông thì tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau.",
+    D: "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau." } },
+  { q: "Cho các mệnh đề sau. Tìm mệnh đề đúng?", opts: {
+    A: "Điều kiện cần và đủ để một số tự nhiên chia hết cho $12$ là số đó chia hết cho $4$.",
+    B: "Điều kiện cần và đủ để tứ giác là hình vuông là nó có hai đường chéo vuông góc.",
+    C: "Điều kiện cần và đủ để $a + b$ là số chẵn là $a$ và $b$ đều là số chẵn.",
+    D: "Điều kiện cần và đủ để $a.b$ là số lẻ là $a, b$ đều lẻ." } },
+  { q: "Mệnh đề chứa biến $P$: \"$x + 4 = 0$\" trở thành một mệnh đề đúng với", opts: {
+    A: "$x = 4$.",
+    B: "$x = -1$.",
+    C: "$x = 1$.",
+    D: "$x = -4$." } },
+  { q: "Trong các khẳng định sau, khẳng định nào đúng với mọi giá trị của $x$?", opts: {
+    A: "$3x > x$.",
+    B: "$3x < x$.",
+    C: "$3x^2 > x^2$.",
+    D: "$3 + x > 1 + x$." } },
+  { q: "Cho mệnh đề: \"Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau\". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?", opts: {
+    A: "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau.",
+    B: "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau.",
+    C: "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau.",
+    D: "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau." } },
+  { q: "Mệnh đề \"Có ít nhất một số tự nhiên khác $0$\" mô tả mệnh đề nào dưới đây?", opts: {
+    A: "$\\forall x \\in \\mathbb{N}: x \\neq 0$.",
+    B: "$\\exists x \\in \\mathbb{N}: x = 0$.",
+    C: "$\\exists x \\in \\mathbb{Z}: x \\neq 0$.",
+    D: "$\\exists x \\in \\mathbb{N}: x \\neq 0$." } },
+  { q: "Mệnh đề nào sau đây là đúng?", opts: {
+    A: "$\\forall n \\in \\mathbb{N}: n^2 + 3n = 4$.",
+    B: "$\\forall n \\in \\mathbb{N}: n^2 > 0$.",
+    C: "$\\forall n \\in \\mathbb{N}: n^2 - 4 = 0$.",
+    D: "$\\forall n \\in \\mathbb{N}: 2n + 1$ là số lẻ." } }
 ];
+
+// PHẦN II — 4 câu Đúng/Sai, mỗi câu 4 ý
+const PART2 = [
+  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
+    a: "Việt Nam là quốc gia thuộc Châu Á.",
+    b: "$\\sqrt{5}$ là số vô tỉ.",
+    c: "Phương trình $x^2 + 3 = 0$ có nghiệm.",
+    d: "Hai đường chéo của một hình bình hành bằng nhau." } },
+  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
+    a: "Nếu $a$ và $b$ là các số lẻ thì $a + b$ là số chẵn.",
+    b: "Nếu $x$ chia hết cho 3 thì $x$ chia hết cho 6.",
+    c: "Nếu tứ giác $ABCD$ là hình thoi thì tứ giác $ABCD$ có hai đường chéo vuông góc với nhau.",
+    d: "Nếu $a < b$ thì $a^2 < b^2$." } },
+  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
+    a: "$2n + 1$ là số tự nhiên lẻ với $n$ là số tự nhiên.",
+    b: "$p$ là số lẻ với $p$ là số nguyên tố.",
+    c: "Số tự nhiên $n$ chia hết cho 6 thì chia hết cho 2 và 3.",
+    d: "Số $2^n$ là số chẵn với $n$ là số tự nhiên." } },
+  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
+    a: "$n(n+1)$ là số chẵn với $n$ là số tự nhiên.",
+    b: "$n(n+2)$ chia hết cho $8$ với $n$ là số tự nhiên.",
+    c: "$n^3 + 5n$ chia hết cho $6$ với $n$ là số tự nhiên.",
+    d: "$25^n + 33^n - 2^{3n} - 4^{2n}$ chia hết cho $17$ với $n$ là số tự nhiên." } }
+];
+
+// PHẦN III — 6 câu trả lời ngắn
+const PART3 = [
+  { q: "Tìm tất cả các giá trị thực của $x$ để mệnh đề $P$: \"$x^2 + 5x + 4 = 0$\" là mệnh đề sai?", choices: {
+    A: "$x \\neq -1$ và $x \\neq -4$",
+    B: "$x = -1$ hoặc $x = -4$",
+    C: "$x = 1$ hoặc $x = 4$",
+    D: "Với mọi $x \\in \\mathbb{R}$" } },
+  { q: "Có bao nhiêu số nguyên $n$ để $P(n)$: \"$2n^3 + n^2 + 7n + 1$ chia hết cho $2n - 1$\" là mệnh đề đúng?", hint: "Nhập một số" },
+  { q: "Cho các mệnh đề: $A$: \"Nếu tam giác $ABC$ là tam giác đều có cạnh bằng $a$, đường cao là $h$ thì $h = \\dfrac{a\\sqrt{3}}{2}$\". $B$: \"Tứ giác có bốn cạnh bằng nhau là hình vuông\". $C$: \"$15$ là số nguyên tố\". $D$: \"$\\sqrt{125}$ là một số nguyên\". Hãy cho biết trong các mệnh đề sau có bao nhiêu mệnh đề sai: $A \\Rightarrow B$, $B \\Rightarrow C$, $A \\Rightarrow D$.", hint: "Nhập một số" },
+  { q: "Xét mệnh đề $P$: \"Cho $n$ là số nguyên tố lớn nhất nhỏ hơn $10$\" và mệnh đề $Q$: \"Cho $M$ là số nguyên dương nhỏ nhất thỏa mãn: $M > n^2$\". Biết mệnh đề kéo theo $P \\Rightarrow Q$ là đúng. Xác định $M$ thỏa mãn.", hint: "Nhập một số" },
+  { q: "Cho mệnh đề $P$: \"$x^2 + x + 3$ là số dương với $x$ là số thực\" và các mệnh đề sau: $A$: \"$x^2 + x + 3$ là số không dương với $x$ là số thực\". $B$: \"$x^2 + x + 3$ là số âm với $x$ là số thực\". $C$: \"$x^2 + x + 3$ là số không âm với $x$ là số thực\". Hãy cho biết có bao nhiêu mệnh đề là mệnh đề phủ định của mệnh đề $P$?", hint: "Nhập một số" },
+  { q: "Trong các mệnh đề sau đây, có bao nhiêu mệnh đề sai? $A$: \"$\\exists x \\in \\mathbb{Z}, 2x^2 - 32 = 0$\". $B$: \"$\\exists n \\in \\mathbb{N}, (n^2 + 11n + 2)$ chia hết cho $11$\". $C$: \"Tồn tại số nguyên tố chia hết cho $5$\". $D$: \"$\\exists n \\in \\mathbb{N}, (n^2 + 1)$ chia hết cho $4$\".", hint: "Nhập một số" }
+];
+
+const TOTAL = PART1.length + PART2.length + PART3.length; // 22
 
 // ── STATE ──
 let studentInfo = {};
-let answers = {};
+let ansP1 = {};   // { 1: 'A', ... }
+let ansP2 = {};   // { 1: {a:'D',b:'S',...} }
+let ansP3 = {};   // { 1: 'text' }
 let timerInterval = null;
-let timeLeft = 60 * 60; // mặc định 60 phút, sẽ ghi đè theo cấu hình admin
+let timeLeft = 90 * 60; // mặc định 90 phút, sẽ ghi đè theo cấu hình admin
 let examWindow = null;   // { open, reason, start, end, durationMinutes, serverNow }
 let clockSkew = 0;       // serverNow - clientNow (ms), để đồng bộ đồng hồ
 
@@ -534,8 +475,7 @@ async function initWindow() {
     examWindow = await res.json();
     clockSkew = new Date(examWindow.serverNow).getTime() - Date.now();
   } catch(e) {
-    // Nếu lỗi mạng, vẫn cho hiển thị form (server sẽ chặn lúc nộp nếu cần)
-    examWindow = { open: true, reason: '', start: null, end: null, durationMinutes: 60 };
+    examWindow = { open: true, reason: '', start: null, end: null, durationMinutes: 90 };
   }
   applyWindowState();
 }
@@ -556,7 +496,6 @@ function applyWindowState() {
     return;
   }
 
-  // Đóng
   reg.classList.add('hidden');
   closed.classList.remove('hidden');
   const title = document.getElementById('closedTitle');
@@ -581,11 +520,7 @@ function startCountdownToOpen() {
   const tick = () => {
     const startMs = new Date(examWindow.start).getTime();
     let diff = Math.floor((startMs - serverDate().getTime()) / 1000);
-    if (diff <= 0) {
-      // Đến giờ — tải lại trạng thái và mở form
-      initWindow();
-      return;
-    }
+    if (diff <= 0) { initWindow(); return; }
     const h = Math.floor(diff / 3600).toString().padStart(2,'0');
     const m = Math.floor((diff % 3600) / 60).toString().padStart(2,'0');
     const s = (diff % 60).toString().padStart(2,'0');
@@ -639,8 +574,7 @@ async function startExam() {
   document.getElementById('registration').style.display = 'none';
   document.getElementById('exam').style.display = 'block';
 
-  // Thời gian làm bài = min(thời lượng cấu hình, thời gian còn lại đến khi đóng cổng thi)
-  let durationSec = (examWindow && examWindow.durationMinutes ? examWindow.durationMinutes : 60) * 60;
+  let durationSec = (examWindow && examWindow.durationMinutes ? examWindow.durationMinutes : 90) * 60;
   if (examWindow && examWindow.end) {
     const remainToClose = Math.floor((new Date(examWindow.end).getTime() - serverDate().getTime()) / 1000);
     if (remainToClose > 0) durationSec = Math.min(durationSec, remainToClose);
@@ -653,43 +587,106 @@ async function startExam() {
 }
 
 // ── BUILD EXAM UI ──
+function esc(s) { return String(s); }
+
 function buildExam() {
   const nav = document.getElementById('qNav');
   const container = document.getElementById('questionsContainer');
   nav.innerHTML = '';
   container.innerHTML = '';
 
-  QUESTIONS.forEach((q, i) => {
-    const num = i + 1;
+  const addNav = (id, label, scrollId) => {
+    const b = document.createElement('div');
+    b.className = 'q-nav-btn';
+    b.id = id;
+    b.textContent = label;
+    b.onclick = () => document.getElementById(scrollId).scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(b);
+  };
 
-    // Nav button
-    const btn = document.createElement('div');
-    btn.className = 'q-nav-btn';
-    btn.id = `nav-${num}`;
-    btn.textContent = num;
-    btn.onclick = () => document.getElementById(`q-${num}`).scrollIntoView({ behavior: 'smooth' });
-    nav.appendChild(btn);
+  // ── PHẦN I ──
+  const t1 = document.createElement('div');
+  t1.className = 'part-title';
+  t1.innerHTML = '<h2>PHẦN I. Trắc nghiệm nhiều phương án</h2><p>12 câu · mỗi câu chọn một phương án A, B, C hoặc D.</p>';
+  container.appendChild(t1);
 
-    // Question card
+  PART1.forEach((q, idx) => {
+    const i = idx + 1;
+    addNav(`nav-p1-${i}`, String(i), `p1c${i}`);
     const card = document.createElement('div');
     card.className = 'question-card';
-    card.id = `q-${num}`;
+    card.id = `p1c${i}`;
     card.innerHTML = `
-      <div class="q-num">Câu ${num}</div>
-      <div class="q-text">${q.q}</div>
+      <div class="q-num">Phần I · Câu ${i}</div>
+      <div class="q-text">${esc(q.q)}</div>
       <div class="options">
         ${['A','B','C','D'].map(opt => `
-          <label class="option-label" id="lbl-${num}-${opt}">
-            <input type="radio" name="q${num}" value="${opt}" onchange="selectAnswer(${num},'${opt}')">
-            <span><strong>${opt}.</strong> ${q.opts[opt]}</span>
-          </label>
-        `).join('')}
-      </div>
-    `;
+          <label class="option-label" id="lbl-p1-${i}-${opt}">
+            <input type="radio" name="p1q${i}" value="${opt}" onchange="selP1(${i},'${opt}')">
+            <span><strong>${opt}.</strong> ${esc(q.opts[opt])}</span>
+          </label>`).join('')}
+      </div>`;
     container.appendChild(card);
   });
 
-  // Re-render math after DOM update
+  // ── PHẦN II ──
+  const t2 = document.createElement('div');
+  t2.className = 'part-title';
+  t2.innerHTML = '<h2>PHẦN II. Trắc nghiệm đúng / sai</h2><p>4 câu · mỗi câu 4 ý a, b, c, d — chọn Đúng hoặc Sai cho từng ý. (Đúng cả 4 ý mới được tính là một câu đúng.)</p>';
+  container.appendChild(t2);
+
+  PART2.forEach((q, idx) => {
+    const i = idx + 1;
+    addNav(`nav-p2-${i}`, `Đ${i}`, `p2c${i}`);
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `p2c${i}`;
+    card.innerHTML = `
+      <div class="q-num">Phần II · Câu ${i}</div>
+      <div class="q-text">${esc(q.q)}</div>
+      <div class="ds-list">
+        ${['a','b','c','d'].map(k => `
+          <div class="ds-row">
+            <div class="ds-text"><strong>${k})</strong> ${esc(q.subs[k])}</div>
+            <div class="ds-choices">
+              <label id="lbl-p2-${i}-${k}-D"><input type="radio" name="p2q${i}${k}" onchange="selP2(${i},'${k}','D')"> Đúng</label>
+              <label id="lbl-p2-${i}-${k}-S"><input type="radio" name="p2q${i}${k}" onchange="selP2(${i},'${k}','S')"> Sai</label>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    container.appendChild(card);
+  });
+
+  // ── PHẦN III ──
+  const t3 = document.createElement('div');
+  t3.className = 'part-title';
+  t3.innerHTML = '<h2>PHẦN III. Trả lời ngắn</h2><p>6 câu · tự điền kết quả vào ô trả lời.</p>';
+  container.appendChild(t3);
+
+  PART3.forEach((q, idx) => {
+    const i = idx + 1;
+    addNav(`nav-p3-${i}`, `N${i}`, `p3c${i}`);
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `p3c${i}`;
+    const body = q.choices
+      ? `<div class="options">
+          ${['A','B','C','D'].map(opt => `
+            <label class="option-label" id="lbl-p3-${i}-${opt}">
+              <input type="radio" name="p3q${i}" value="${opt}" onchange="selP3c(${i},'${opt}')">
+              <span><strong>${opt}.</strong> ${esc(q.choices[opt])}</span>
+            </label>`).join('')}
+        </div>`
+      : `<input type="text" class="short-input" id="p3in${i}" autocomplete="off"
+               placeholder="${esc(q.hint || 'Nhập câu trả lời...')}" oninput="selP3(${i}, this.value)">`;
+    card.innerHTML = `
+      <div class="q-num">Phần III · Câu ${i}</div>
+      <div class="q-text">${esc(q.q)}</div>
+      ${body}`;
+    container.appendChild(card);
+  });
+
+  // Re-render math sau khi cập nhật DOM
   setTimeout(() => {
     if (window.renderMathInElement) {
       renderMathInElement(container, {
@@ -700,23 +697,74 @@ function buildExam() {
       });
     }
   }, 100);
-}
 
-function selectAnswer(num, opt) {
-  answers[num] = opt;
-  ['A','B','C','D'].forEach(o => {
-    document.getElementById(`lbl-${num}-${o}`).classList.toggle('selected', o === opt);
-  });
-  document.getElementById(`nav-${num}`).classList.add('answered');
-  document.getElementById(`q-${num}`).classList.remove('unanswered-highlight');
   updateProgress();
 }
 
+// ── SELECT HANDLERS ──
+function selP1(i, opt) {
+  ansP1[i] = opt;
+  ['A','B','C','D'].forEach(o => {
+    document.getElementById(`lbl-p1-${i}-${o}`).classList.toggle('selected', o === opt);
+  });
+  markAnswered(`nav-p1-${i}`, true);
+  document.getElementById(`p1c${i}`).classList.remove('unanswered-highlight');
+  updateProgress();
+}
+
+function selP2(i, k, val) {
+  if (!ansP2[i]) ansP2[i] = {};
+  ansP2[i][k] = val;
+  document.getElementById(`lbl-p2-${i}-${k}-D`).classList.toggle('sel-true', val === 'D');
+  document.getElementById(`lbl-p2-${i}-${k}-S`).classList.toggle('sel-false', val === 'S');
+  const done = isP2Answered(i);
+  markAnswered(`nav-p2-${i}`, done);
+  if (done) document.getElementById(`p2c${i}`).classList.remove('unanswered-highlight');
+  updateProgress();
+}
+
+function selP3(i, val) {
+  ansP3[i] = val;
+  const done = !!val.trim();
+  markAnswered(`nav-p3-${i}`, done);
+  if (done) document.getElementById(`p3c${i}`).classList.remove('unanswered-highlight');
+  updateProgress();
+}
+
+// Câu trả lời ngắn dạng chọn (A–D)
+function selP3c(i, opt) {
+  ansP3[i] = opt;
+  ['A','B','C','D'].forEach(o => {
+    const el = document.getElementById(`lbl-p3-${i}-${o}`);
+    if (el) el.classList.toggle('selected', o === opt);
+  });
+  markAnswered(`nav-p3-${i}`, true);
+  document.getElementById(`p3c${i}`).classList.remove('unanswered-highlight');
+  updateProgress();
+}
+
+function isP2Answered(i) {
+  const s = ansP2[i];
+  return !!(s && s.a && s.b && s.c && s.d);
+}
+
+function markAnswered(navId, on) {
+  document.getElementById(navId).classList.toggle('answered', on);
+}
+
+function countAnswered() {
+  let c = 0;
+  for (let i = 1; i <= PART1.length; i++) if (ansP1[i]) c++;
+  for (let i = 1; i <= PART2.length; i++) if (isP2Answered(i)) c++;
+  for (let i = 1; i <= PART3.length; i++) if ((ansP3[i] || '').trim()) c++;
+  return c;
+}
+
 function updateProgress() {
-  const count = Object.keys(answers).length;
-  const pct = (count / QUESTIONS.length) * 100;
+  const count = countAnswered();
+  const pct = (count / TOTAL) * 100;
   document.getElementById('progressBar').style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = `Đã trả lời: ${count} / ${QUESTIONS.length}`;
+  document.getElementById('progressLabel').textContent = `Đã trả lời: ${count} / ${TOTAL}`;
 }
 
 // ── TIMER ──
@@ -743,13 +791,11 @@ initWindow();
 
 // ── SUBMIT ──
 async function submitExam(autoSubmit = false) {
-  const unanswered = QUESTIONS.map((_,i) => i+1).filter(n => !answers[n]);
+  const unansweredCount = TOTAL - countAnswered();
 
-  // Bài thi CHO PHÉP để trống — chỉ hỏi xác nhận một lần để tránh bấm nhầm
-  // (mỗi sinh viên chỉ được nộp 1 lần). Hết giờ thì tự nộp, không hỏi.
   if (!autoSubmit) {
-    const msg = unanswered.length > 0
-      ? `Bạn còn ${unanswered.length} câu chưa trả lời (được phép để trống).\nBạn có chắc chắn muốn nộp bài?`
+    const msg = unansweredCount > 0
+      ? `Bạn còn ${unansweredCount} câu chưa trả lời (được phép để trống).\nBạn có chắc chắn muốn nộp bài?`
       : 'Bạn có chắc chắn muốn nộp bài?';
     if (!confirm(msg)) return;
   }
@@ -766,13 +812,15 @@ async function submitExam(autoSubmit = false) {
         full_name: studentInfo.fullName,
         student_id: studentInfo.studentId,
         class_code: studentInfo.classCode,
-        answers
+        answers: { p1: ansP1, p2: ansP2, p3: ansP3 }
       })
     });
     const data = await res.json();
 
     if (!res.ok) {
       alert(data.error || 'Lỗi khi nộp bài.');
+      document.querySelector('.submit-area .btn-primary').disabled = false;
+      document.querySelector('.submit-area .btn-primary').textContent = 'Nộp bài';
       return;
     }
 
@@ -812,22 +860,32 @@ function showResults(data) {
   const container = document.getElementById('resultItems');
   container.innerHTML = '';
 
-  for (let q = 1; q <= total; q++) {
-    const d = detail[q];
+  (detail || []).forEach(d => {
     const item = document.createElement('div');
     item.className = `result-item ${d.isCorrect ? 'correct' : 'wrong'}`;
     item.innerHTML = `
       <div class="ri-header">
-        <div class="ri-qnum">Câu ${q}</div>
+        <div class="ri-qnum">${d.label}</div>
         <div class="ri-badge">${d.isCorrect ? '✓ Đúng' : '✗ Sai'}</div>
       </div>
       <div class="ri-answers">
-        Bạn chọn: <span class="${d.isCorrect ? 'ans-correct' : 'ans-wrong'}">${d.student || '(bỏ trống)'}</span>
-        ${!d.isCorrect ? ` &nbsp;|&nbsp; Đáp án đúng: <span class="ans-correct">${d.correct}</span>` : ''}
-      </div>
-    `;
+        Bạn trả lời: <span class="${d.isCorrect ? 'ans-correct' : 'ans-wrong'}">${d.student}</span>
+        ${!d.isCorrect ? `<br>Đáp án đúng: <span class="ans-correct">${d.correct}</span>` : ''}
+      </div>`;
     container.appendChild(item);
-  }
+  });
+
+  // Render math trong phần kết quả (đáp án có chứa LaTeX)
+  setTimeout(() => {
+    if (window.renderMathInElement) {
+      renderMathInElement(container, {
+        delimiters: [
+          {left: '$', right: '$', display: false},
+          {left: '$$', right: '$$', display: true}
+        ]
+      });
+    }
+  }, 50);
 
   window.scrollTo(0, 0);
 }
