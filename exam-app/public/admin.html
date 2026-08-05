@@ -83,7 +83,7 @@
 
     <div class="stats" id="statsRow"></div>
     <div class="toolbar">
-      <input type="text" id="searchBox" placeholder="Tìm theo tên, MSSV, lớp..." oninput="renderTable()">
+      <input type="text" id="searchBox" placeholder="Tìm theo tên..." oninput="renderTable()">
       <button class="btn btn-sm btn-green" onclick="exportCSV()">Xuất CSV</button>
       <button class="btn btn-sm" onclick="loadResults()">Làm mới</button>
     </div>
@@ -92,8 +92,6 @@
         <tr>
           <th>#</th>
           <th>Họ và tên</th>
-          <th>MSSV</th>
-          <th>Lớp</th>
           <th>Điểm</th>
           <th>Số câu đúng</th>
           <th>Xếp loại</th>
@@ -221,13 +219,11 @@ function renderStats() {
 function renderTable() {
   const q = document.getElementById('searchBox').value.toLowerCase();
   const rows = allData.filter(r =>
-    r.full_name.toLowerCase().includes(q) ||
-    r.student_id.toLowerCase().includes(q) ||
-    r.class_code.toLowerCase().includes(q)
+    r.full_name.toLowerCase().includes(q)
   );
 
   const tbody = document.getElementById('tbody');
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7280;padding:24px">Không có dữ liệu.</td></tr>'; return; }
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:24px">Không có dữ liệu.</td></tr>'; return; }
 
   tbody.innerHTML = rows.map((r, i) => {
     const g = grade(r.score);
@@ -235,8 +231,6 @@ function renderTable() {
     return `<tr>
       <td>${i+1}</td>
       <td><strong>${r.full_name}</strong></td>
-      <td>${r.student_id}</td>
-      <td>${r.class_code}</td>
       <td><strong>${r.score.toFixed(2)}</strong></td>
       <td>${r.correct_count} / 22</td>
       <td><span class="score-pill ${g.cls}">${g.label}</span></td>
@@ -246,11 +240,11 @@ function renderTable() {
 }
 
 function exportCSV() {
-  const header = 'STT,Họ và tên,MSSV,Mã lớp,Điểm,Số câu đúng,Xếp loại,Thời gian nộp\n';
+  const header = 'STT,Họ và tên,Điểm,Số câu đúng,Xếp loại,Thời gian nộp\n';
   const rows = allData.map((r, i) => {
     const g = grade(r.score).label;
     const dt = new Date(r.submitted_at).toLocaleString('vi-VN');
-    return `${i+1},"${r.full_name}","${r.student_id}","${r.class_code}",${r.score.toFixed(2)},${r.correct_count},"${g}","${dt}"`;
+    return `${i+1},"${r.full_name}",${r.score.toFixed(2)},${r.correct_count},"${g}","${dt}"`;
   }).join('\n');
 
   const blob = new Blob(['﻿' + header + rows], { type: 'text/csv;charset=utf-8;' });

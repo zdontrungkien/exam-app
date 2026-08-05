@@ -257,23 +257,13 @@
   <div id="registration" class="card hidden">
     <div id="windowInfo" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:.88rem;color:#1e40af;display:none;"></div>
     <h2>Thông Tin Thí Sinh</h2>
-    <p style="font-size:.88rem;color:var(--muted);margin-bottom:20px;">Vui lòng điền đầy đủ thông tin trước khi bắt đầu làm bài. Mỗi sinh viên chỉ được làm bài <strong>một lần duy nhất</strong>.</p>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:20px;">Vui lòng nhập họ và tên trước khi bắt đầu làm bài. Mỗi thí sinh chỉ được làm bài <strong>một lần duy nhất</strong>.</p>
 
     <div class="form-group">
       <label for="fullName">Họ và tên <span style="color:var(--danger)">*</span></label>
       <input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="off">
       <div class="error-msg" id="err-name">Vui lòng nhập họ và tên.</div>
-    </div>
-    <div class="form-group">
-      <label for="studentId">Mã số sinh viên <span style="color:var(--danger)">*</span></label>
-      <input type="text" id="studentId" placeholder="Ví dụ: 2001234567" autocomplete="off">
-      <div class="error-msg" id="err-sid">Vui lòng nhập mã số sinh viên.</div>
-      <div class="error-msg" id="err-dup">Mã số sinh viên này đã nộp bài. Vui lòng kiểm tra lại.</div>
-    </div>
-    <div class="form-group">
-      <label for="classCode">Mã lớp <span style="color:var(--danger)">*</span></label>
-      <input type="text" id="classCode" placeholder="Ví dụ: TH-K45-A" autocomplete="off">
-      <div class="error-msg" id="err-class">Vui lòng nhập mã lớp.</div>
+      <div class="error-msg" id="err-dup">Tên này đã nộp bài. Vui lòng kiểm tra lại.</div>
     </div>
 
     <button class="btn btn-primary" id="startBtn" onclick="startExam()">
@@ -287,7 +277,6 @@
     <div class="exam-header">
       <div class="info">
         <div><span>Thí sinh: </span><strong id="disp-name">-</strong></div>
-        <div><span>MSSV: </span><strong id="disp-sid">-</strong> &nbsp;|&nbsp; <span>Lớp: </span><strong id="disp-class">-</strong></div>
       </div>
       <div>
         <div style="font-size:.78rem;opacity:.75;text-align:right;margin-bottom:2px">Thời gian còn lại</div>
@@ -328,8 +317,6 @@
     <div class="card" style="margin-bottom:18px">
       <div class="result-info-grid">
         <div class="info-chip"><div class="label">Họ và tên</div><div class="value" id="res-name">-</div></div>
-        <div class="info-chip"><div class="label">Mã số sinh viên</div><div class="value" id="res-sid">-</div></div>
-        <div class="info-chip"><div class="label">Mã lớp</div><div class="value" id="res-class">-</div></div>
         <div class="info-chip"><div class="label">Thời gian nộp</div><div class="value" id="res-time">-</div></div>
       </div>
     </div>
@@ -533,17 +520,13 @@ function startCountdownToOpen() {
 // ── REGISTRATION ──
 async function startExam() {
   const fullName = document.getElementById('fullName').value.trim();
-  const studentId = document.getElementById('studentId').value.trim();
-  const classCode = document.getElementById('classCode').value.trim();
 
   let valid = true;
-  ['err-name','err-sid','err-class','err-dup'].forEach(id => {
+  ['err-name','err-dup'].forEach(id => {
     document.getElementById(id).style.display = 'none';
   });
 
   if (!fullName) { document.getElementById('err-name').style.display = 'block'; valid = false; }
-  if (!studentId) { document.getElementById('err-sid').style.display = 'block'; valid = false; }
-  if (!classCode) { document.getElementById('err-class').style.display = 'block'; valid = false; }
   if (!valid) return;
 
   const btn = document.getElementById('startBtn');
@@ -551,7 +534,7 @@ async function startExam() {
   btn.textContent = 'Đang kiểm tra...';
 
   try {
-    const res = await fetch(`/api/check/${encodeURIComponent(studentId)}`);
+    const res = await fetch(`/api/check?name=${encodeURIComponent(fullName)}`);
     const data = await res.json();
     if (data.exists) {
       document.getElementById('err-dup').style.display = 'block';
@@ -566,10 +549,8 @@ async function startExam() {
     return;
   }
 
-  studentInfo = { fullName, studentId, classCode };
+  studentInfo = { fullName };
   document.getElementById('disp-name').textContent = fullName;
-  document.getElementById('disp-sid').textContent = studentId;
-  document.getElementById('disp-class').textContent = classCode;
 
   document.getElementById('registration').style.display = 'none';
   document.getElementById('exam').style.display = 'block';
@@ -810,8 +791,6 @@ async function submitExam(autoSubmit = false) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         full_name: studentInfo.fullName,
-        student_id: studentInfo.studentId,
-        class_code: studentInfo.classCode,
         answers: { p1: ansP1, p2: ansP2, p3: ansP3 }
       })
     });
@@ -843,8 +822,6 @@ function showResults(data) {
   document.getElementById('res-score').textContent = score.toFixed(2);
   document.getElementById('res-detail').textContent = `${correct_count} / ${total} câu đúng`;
   document.getElementById('res-name').textContent = studentInfo.fullName;
-  document.getElementById('res-sid').textContent = studentInfo.studentId;
-  document.getElementById('res-class').textContent = studentInfo.classCode;
   document.getElementById('res-time').textContent = new Date().toLocaleString('vi-VN');
 
   let grade, gradeClass;

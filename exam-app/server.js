@@ -53,12 +53,16 @@ async function sheetsCall(payload) {
   return data;
 }
 
-async function studentExists(student_id) {
+// Chống trùng theo TÊN đã chuẩn hoá (bỏ dấu, thường hoá). Khoá này lưu ở
+// trường student_id của bản ghi (và cột dedup trên Google Sheet).
+async function studentExists(fullName) {
+  const key = normName(fullName);
+  if (!key) return false;
   if (SHEETS_URL) {
-    const r = await sheetsCall({ action: 'check', student_id });
+    const r = await sheetsCall({ action: 'check', student_id: key });
     return !!r.exists;
   }
-  return readData().some(s => s.student_id === student_id);
+  return readData().some(s => normName(s.full_name) === key);
 }
 
 // Trả về { ok: bool, duplicate?: bool }
@@ -140,6 +144,17 @@ function normShort(s) {
     .replace(/[,]/g, ';');         // dấu phẩy ngăn cách → ';'
 }
 
+// Chuẩn hoá tên để so trùng: thường hoá + bỏ dấu tiếng Việt + gộp khoảng trắng.
+// Ví dụ: "Nguyễn Văn An" và "nguyen  van an" → cùng "nguyen van an".
+function normName(s) {
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '') // bỏ dấu thanh/dấu phụ
+    .replace(/đ/g, 'd')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // Public: exam window status (for students)
 app.get('/api/exam-window', (req, res) => {
   res.json(examWindowStatus());
@@ -174,10 +189,10 @@ app.post('/api/exam-window', (req, res) => {
   res.json({ ok: true, ...examWindowStatus() });
 });
 
-// Check if student already submitted
-app.get('/api/check/:student_id', async (req, res) => {
+// Check if student already submitted (theo tên, đã chuẩn hoá bỏ dấu)
+app.get('/api/check', async (req, res) => {
   try {
-    const exists = await studentExists(req.params.student_id);
+    const exists = await studentExists(req.query.name || '');
     res.json({ exists });
   } catch (e) {
     console.error('check error:', e.message);
@@ -187,9 +202,9 @@ app.get('/api/check/:student_id', async (req, res) => {
 
 // Submit exam
 app.post('/api/submit', async (req, res) => {
-  const { full_name, student_id, class_code, answers } = req.body;
+  const { full_name, answers } = req.body;
 
-  if (!full_name || !student_id || !class_code || !answers) {
+  if (!full_name || !full_name.trim() || !answers) {
     return res.status(400).json({ error: 'Thiếu thông tin bắt buộc.' });
   }
 
@@ -269,9 +284,8 @@ app.post('/api/submit', async (req, res) => {
 
   const record = {
     id: Date.now(),
-    student_id,
+    student_id: normName(full_name), // khoá chống trùng = tên đã bỏ dấu/thường hoá
     full_name: full_name.trim(),
-    class_code: class_code.trim(),
     answers,
     score,
     correct_count,
@@ -281,7 +295,7 @@ app.post('/api/submit', async (req, res) => {
   try {
     const result = await saveSubmission(record);
     if (!result.ok && result.duplicate) {
-      return res.status(409).json({ error: 'Mã số sinh viên này đã nộp bài. Mỗi sinh viên chỉ được làm bài một lần.' });
+      return res.status(409).json({ error: 'Tên này đã nộp bài. Mỗi thí sinh chỉ được làm bài một lần.' });
     }
     if (!result.ok) {
       throw new Error('save failed');
