@@ -83,6 +83,7 @@
 
     <div class="stats" id="statsRow"></div>
     <div class="toolbar">
+      <select id="examSel" onchange="loadResults()" style="padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.9rem;font-weight:600;"></select>
       <input type="text" id="searchBox" placeholder="Tìm theo tên..." oninput="renderTable()">
       <button class="btn btn-sm btn-green" onclick="exportCSV()">Xuất CSV</button>
       <button class="btn btn-sm" onclick="loadResults()">Làm mới</button>
@@ -106,9 +107,11 @@
 <script>
 let token = '';
 let allData = [];
+let examOptionsLoaded = false;
 
 async function login() {
   token = document.getElementById('tokenInput').value;
+  await loadExamOptions();
   const ok = await loadResults();
   if (ok) {
     document.getElementById('loginCard').style.display = 'none';
@@ -116,9 +119,21 @@ async function login() {
   }
 }
 
+async function loadExamOptions() {
+  try {
+    const res = await fetch('/api/exams');
+    const exams = await res.json();
+    const sel = document.getElementById('examSel');
+    sel.innerHTML = exams.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
+    examOptionsLoaded = true;
+  } catch(e) {}
+}
+
 async function loadResults() {
   try {
-    const res = await fetch('/api/results', { headers: { 'x-admin-token': token } });
+    if (!examOptionsLoaded) await loadExamOptions();
+    const exam = document.getElementById('examSel').value;
+    const res = await fetch('/api/results?exam=' + encodeURIComponent(exam), { headers: { 'x-admin-token': token } });
     if (!res.ok) { document.getElementById('loginErr').textContent = 'Sai mật khẩu.'; return false; }
     allData = await res.json();
     renderStats();

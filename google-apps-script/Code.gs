@@ -38,7 +38,8 @@ function doPost(e) {
       return json({ error: 'Unauthorized' });
     }
 
-    const sheet = getSheet_();
+    // Mỗi đề lưu vào 1 tab riêng: server gửi kèm body.sheet. Thiếu thì dùng mặc định.
+    const sheet = getSheet_(body.sheet || SHEET_NAME);
 
     if (body.action === 'check') {
       return json({ exists: studentExists_(sheet, body.student_id) });
@@ -73,11 +74,12 @@ function doPost(e) {
   }
 }
 
-function getSheet_() {
+function getSheet_(name) {
+  const sheetName = name || SHEET_NAME;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(sheetName);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+    sheet = ss.insertSheet(sheetName);
     sheet.appendRow(['Thời gian nộp', 'MSSV', 'Họ tên', 'Lớp', 'Điểm', 'Số câu đúng', 'Đáp án (JSON)']);
     sheet.setFrozenRows(1);
   }

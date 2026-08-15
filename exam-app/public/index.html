@@ -224,6 +224,23 @@
 
   .hidden { display: none !important; }
 
+  /* Exam selection */
+  .exam-card {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background: var(--card); border:1.5px solid var(--border); border-radius:10px;
+    padding:16px 20px; margin-bottom:12px; cursor:pointer; transition:all .15s;
+    width:100%; text-align:left; font-family:inherit;
+  }
+  .exam-card:hover { border-color: var(--primary); background:#eff6ff; }
+  .exam-card .ec-title { font-size:1rem; font-weight:700; color:var(--primary); }
+  .exam-card .ec-sub { font-size:.82rem; color:var(--muted); margin-top:3px; }
+  .exam-card .ec-arrow { color:var(--primary); font-size:1.4rem; flex-shrink:0; }
+  .link-back {
+    background:none; border:none; color:var(--primary); cursor:pointer;
+    font-size:.88rem; padding:0; margin-bottom:14px; font-family:inherit;
+  }
+  .link-back:hover { text-decoration:underline; }
+
   @media (max-width: 600px) {
     header h1 { font-size: 1rem; }
     .card { padding: 18px 14px; }
@@ -236,8 +253,8 @@
 <body>
 
 <header>
-  <h1>BÀI 02. TẬP HỢP — ĐỀ SỐ 01</h1>
-  <p>12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn</p>
+  <h1 id="hdrTitle">HỆ THỐNG THI TRẮC NGHIỆM</h1>
+  <p id="hdrSub">Chọn đề để bắt đầu làm bài</p>
 </header>
 
 <div class="container">
@@ -253,9 +270,19 @@
     </div>
   </div>
 
+  <!-- EXAM SELECT -->
+  <div id="examSelect" class="card hidden">
+    <div id="windowInfoSel" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:.88rem;color:#1e40af;display:none;"></div>
+    <h2 style="font-size:1.15rem;margin-bottom:6px;color:var(--primary)">Chọn đề thi</h2>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:18px;">Bạn có thể làm <strong>mỗi đề một lần</strong>. Chọn đề bên dưới để bắt đầu.</p>
+    <div id="examList"></div>
+  </div>
+
   <!-- REGISTRATION -->
   <div id="registration" class="card hidden">
+    <button class="link-back" onclick="backToSelect()">← Chọn đề khác</button>
     <div id="windowInfo" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:.88rem;color:#1e40af;display:none;"></div>
+    <h2 id="regExamTitle" style="color:var(--primary);font-size:1.05rem;margin-bottom:12px;">-</h2>
     <h2>Thông Tin Thí Sinh</h2>
     <p style="font-size:.88rem;color:var(--muted);margin-bottom:20px;">Vui lòng nhập họ và tên trước khi bắt đầu làm bài. Mỗi thí sinh chỉ được làm bài <strong>một lần duy nhất</strong>.</p>
 
@@ -324,6 +351,10 @@
     <div class="card result-detail">
       <h3>Chi Tiết Từng Câu</h3>
       <div id="resultItems"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn btn-primary" style="max-width:320px" onclick="window.location.reload()">Làm đề khác</button>
     </div>
   </div>
 
@@ -432,9 +463,109 @@ const PART3 = [
   { q: "Bạn An thống kê số ngày có mưa và có nắng tại sân nhà của mình vào khung giờ từ 12 giờ đến 13 giờ trong tháng 8 năm 2024 và được kết quả như sau: 12 ngày có mưa, 24 ngày có nắng, trong đó có 10 ngày vừa có cả mưa và có cả nắng. Trong khoảng thời gian bạn An thống kê, số ngày không có mưa và cũng không có nắng là bao nhiêu?", hint: "Nhập một số" }
 ];
 
-const TOTAL = PART1.length + PART2.length + PART3.length; // 22
+// ═══════════ HÌNH VẼ (SVG) cho các câu có biểu đồ ═══════════
+function venOverlap(l, r) {
+  return "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='58' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='92' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><text x='36' y='50' font-size='15' font-weight='700' fill='#1f2937'>" + l + "</text><text x='108' y='50' font-size='15' font-weight='700' fill='#1f2937'>" + r + "</text></svg>";
+}
+function venInside(outer, inner) {
+  return "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='78' cy='45' r='36' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='64' cy='48' r='16' fill='none' stroke='#1f2937' stroke-width='2'/><text x='104' y='26' font-size='15' font-weight='700' fill='#1f2937'>" + outer + "</text><text x='58' y='53' font-size='14' font-weight='700' fill='#1f2937'>" + inner + "</text></svg>";
+}
+function venInter(uid) {
+  return "<svg viewBox='0 0 170 100' width='170' height='100' style='max-width:100%;display:block;margin-top:6px'><defs><clipPath id='" + uid + "'><circle cx='66' cy='50' r='34'/></clipPath></defs><circle cx='100' cy='50' r='34' fill='#1a56db' fill-opacity='0.35' clip-path='url(#" + uid + ")'/><circle cx='66' cy='50' r='34' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='100' cy='50' r='34' fill='none' stroke='#1f2937' stroke-width='2'/><text x='40' y='55' font-size='15' font-weight='700' fill='#1f2937'>A</text><text x='120' y='55' font-size='15' font-weight='700' fill='#1f2937'>B</text></svg>";
+}
+function numLine(lc, rc) {
+  var x1 = 48, x4 = 112, y = 42;
+  var ld = lc ? "<circle cx='" + x1 + "' cy='" + y + "' r='5' fill='#1a56db'/>" : "<circle cx='" + x1 + "' cy='" + y + "' r='5' fill='#fff' stroke='#1a56db' stroke-width='2'/>";
+  var rd = rc ? "<circle cx='" + x4 + "' cy='" + y + "' r='5' fill='#1a56db'/>" : "<circle cx='" + x4 + "' cy='" + y + "' r='5' fill='#fff' stroke='#1a56db' stroke-width='2'/>";
+  return "<svg viewBox='0 0 160 66' width='170' height='70' style='max-width:100%;display:block'><line x1='10' y1='" + y + "' x2='150' y2='" + y + "' stroke='#1f2937' stroke-width='1.5'/><polygon points='150," + y + " 143," + (y-4) + " 143," + (y+4) + "' fill='#1f2937'/><line x1='" + x1 + "' y1='" + y + "' x2='" + x4 + "' y2='" + y + "' stroke='#1a56db' stroke-width='4'/>" + ld + rd + "<text x='" + x1 + "' y='" + (y+20) + "' font-size='13' text-anchor='middle' fill='#1f2937'>1</text><text x='" + x4 + "' y='" + (y+20) + "' font-size='13' text-anchor='middle' fill='#1f2937'>4</text></svg>";
+}
+// Hai vòng có phần tử (A:0,1,2,3 · giao:4 · B:-1); shade = 'left' | 'inter' | 'right'
+function ven7(uid, shade, bExtra) {
+  var ax = 70, bx = 110, cy = 58, r = 38;
+  var sh = '';
+  if (shade === 'inter') {
+    sh = "<defs><clipPath id='c" + uid + "'><circle cx='" + ax + "' cy='" + cy + "' r='" + r + "'/></clipPath></defs><circle cx='" + bx + "' cy='" + cy + "' r='" + r + "' fill='#1a56db' fill-opacity='0.30' clip-path='url(#c" + uid + ")'/>";
+  } else if (shade === 'left') {
+    sh = "<defs><mask id='m" + uid + "'><rect x='0' y='0' width='190' height='120' fill='#fff'/><circle cx='" + bx + "' cy='" + cy + "' r='" + r + "' fill='#000'/></mask></defs><circle cx='" + ax + "' cy='" + cy + "' r='" + r + "' fill='#1a56db' fill-opacity='0.30' mask='url(#m" + uid + ")'/>";
+  } else if (shade === 'right') {
+    sh = "<defs><mask id='m" + uid + "'><rect x='0' y='0' width='190' height='120' fill='#fff'/><circle cx='" + ax + "' cy='" + cy + "' r='" + r + "' fill='#000'/></mask></defs><circle cx='" + bx + "' cy='" + cy + "' r='" + r + "' fill='#1a56db' fill-opacity='0.30' mask='url(#m" + uid + ")'/>";
+  }
+  var extra = bExtra ? "<text x='124' y='74' font-size='11' fill='#1f2937'>1/2</text>" : "";
+  return "<svg viewBox='0 0 190 120' width='210' height='132' style='max-width:100%;display:block'>" + sh + "<circle cx='" + ax + "' cy='" + cy + "' r='" + r + "' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='" + bx + "' cy='" + cy + "' r='" + r + "' fill='none' stroke='#1f2937' stroke-width='2'/><text x='40' y='28' font-size='13' font-weight='700' fill='#1f2937'>A</text><text x='142' y='28' font-size='13' font-weight='700' fill='#1f2937'>B</text><text x='44' y='52' font-size='11' fill='#1f2937'>0</text><text x='56' y='46' font-size='11' fill='#1f2937'>1</text><text x='44' y='74' font-size='11' fill='#1f2937'>2</text><text x='56' y='78' font-size='11' fill='#1f2937'>3</text><text x='86' y='62' font-size='11' fill='#1f2937'>4</text><text x='124' y='58' font-size='11' fill='#1f2937'>-1</text>" + extra + "</svg>";
+}
+// Ba vòng A,B,C trong khung; tô (A∩B)\C màu xám
+function ven3ABnotC() {
+  return "<svg viewBox='0 0 200 170' width='220' height='187' style='max-width:100%;display:block;margin-top:6px'><defs><clipPath id='c8b'><circle cx='118' cy='62' r='40'/></clipPath><mask id='m8c'><rect x='0' y='0' width='200' height='170' fill='#fff'/><circle cx='96' cy='104' r='40' fill='#000'/></mask></defs><rect x='6' y='8' width='188' height='154' fill='none' stroke='#9ca3af' stroke-width='1.5'/><circle cx='74' cy='62' r='40' fill='#6b7280' fill-opacity='0.55' clip-path='url(#c8b)' mask='url(#m8c)'/><circle cx='74' cy='62' r='40' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='118' cy='62' r='40' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='96' cy='104' r='40' fill='none' stroke='#1f2937' stroke-width='2'/><text x='38' y='40' font-size='14' font-weight='700' fill='#1f2937'>A</text><text x='150' y='40' font-size='14' font-weight='700' fill='#1f2937'>B</text><text x='92' y='152' font-size='14' font-weight='700' fill='#1f2937'>C</text></svg>";
+}
+
+// ═══════════ ĐỀ 02 — Bài 02 Tập hợp ═══════════
+const D2_PART1 = [
+  { q: "Hình nào sau đây minh họa tập hợp $A$ là con của tập hợp $B$?", opts: {
+    A: venOverlap('A','B'), B: venInside('A','B'), C: venInside('B','A'), D: venOverlap('B','A') } },
+  { q: "Hình vẽ nào sau đây (phần không bị gạch) minh họa cho tập hợp $(1; 4]$?", opts: {
+    A: numLine(false, true), B: numLine(true, true), C: numLine(false, false), D: numLine(true, false) } },
+  { q: "Hãy viết lại tập hợp $B = \\{x \\in \\mathbb{N} : x^2 - 9 = 0\\}$ theo dạng liệt kê các phần tử.", opts: {
+    A: "$B = \\{-3; 3\\}$.", B: "$B = \\{3\\}$.", C: "$B = \\{9\\}$.", D: "$B = \\{-9; 9\\}$." } },
+  { q: "Cho $A$, $B$ là hai tập hợp được minh họa như hình vẽ. Phần gạch sọc trong hình vẽ là tập hợp nào sau đây?" + venInter('d2v4'), opts: {
+    A: "$A \\cap B$.", B: "$A \\cup B$.", C: "$A \\setminus B$.", D: "$B \\setminus A$." } },
+  { q: "Cho tập hợp $A = \\{1; 2; 3\\}$. Mệnh đề nào dưới đây đúng?", opts: {
+    A: "$1 \\subset A$.", B: "$\\{3\\} \\in A$.", C: "$\\{2\\} \\subset A$.", D: "$\\{1\\} \\not\\subset A$." } },
+  { q: "Cho tập hợp $X = \\{x \\in \\mathbb{N} \\mid x(2x^2 - 7x + 3) = 0\\}$. Hãy liệt kê các phần tử của tập hợp $X$?", opts: {
+    A: "$X = \\left\\{\\dfrac{1}{2}; 3\\right\\}$.", B: "$X = \\{3\\}$.", C: "$X = \\left\\{0; \\dfrac{1}{2}; 3\\right\\}$.", D: "$X = \\{0; 3\\}$." } },
+  { q: "Cho hai tập hợp $A = \\{x \\in \\mathbb{N} \\mid x < 5\\}$, $B = \\{x \\in \\mathbb{Z} \\mid (x - 4)(2x^2 + x - 1) = 0\\}$. Miền tô đậm trong hình nào dưới đây biểu diễn tập hợp $A \\cap B$?", opts: {
+    A: ven7('71','right',false), B: ven7('72','inter',true), C: ven7('73','inter',false), D: ven7('74','left',false) } },
+  { q: "Cho các tập hợp $A$, $B$, $C$ minh họa bằng biểu đồ Ven như hình. Phần tô màu xám là biểu diễn của tập hợp nào sau đây?" + ven3ABnotC(), opts: {
+    A: "$(A \\cap B) \\setminus C$.", B: "$(A \\setminus C) \\cup (A \\setminus B)$.", C: "$(A \\cup B) \\setminus C$.", D: "$A \\cap B \\cap C$." } },
+  { q: "Cho hai tập hợp $C = \\{x \\in \\mathbb{R} \\mid -4 \\le x \\le -1\\}$ và $D = \\{x \\in \\mathbb{R} \\mid -5 \\le x \\le 0\\}$. Tìm tập hợp $C \\cap D$.", opts: {
+    A: "$[-5; 0]$.", B: "$\\{0, -1, -5, -4, -3, -2\\}$.", C: "$[-4; -1]$.", D: "$\\varnothing$." } },
+  { q: "Cho hai tập hợp $M = \\{x \\in \\mathbb{R} \\mid -6 \\le x < 1\\}$ và $N = \\{x \\in \\mathbb{R} \\mid -1 < x \\le 2\\}$. Tìm tập hợp $M \\setminus N$.", opts: {
+    A: "$[-6; -1]$.", B: "$[-6; 2]$.", C: "$[1; 2]$.", D: "$\\varnothing$." } },
+  { q: "Cho tập hợp $A = \\{9, 2, -6, -1\\}$. Tìm số tập hợp con gồm 2 phần tử của tập hợp $A$.", opts: {
+    A: "$17$.", B: "$16$.", C: "$6$.", D: "$4$." } },
+  { q: "Cho tập hợp $A = (-3; 2)$. Xác định số phần tử của tập hợp $A \\cap \\mathbb{Z}$.", opts: {
+    A: "$5$.", B: "$4$.", C: "$6$.", D: "$2$." } }
+];
+const D2_PART2 = [
+  { q: "Cho tập hợp $A = \\{n \\in \\mathbb{N} \\mid n \\,\\vdots\\, 4,\\ n < 2021\\}$.", subs: {
+    a: "Tập $A$ gồm các phần tử là những số tự nhiên nhỏ hơn hoặc bằng $2020$ và chia hết cho $4$.",
+    b: "Khi sắp xếp các phần tử của $A$ theo thứ tự tăng dần thì hiệu của 2 phần tử liên tiếp là 4 đơn vị.",
+    c: "Tập hợp $A$ có số phần tử là $505$.",
+    d: "Tổng các phần tử của tập hợp $A$ là $S = 511060$." } },
+  { q: "Trong một cuộc khảo sát, trong $125$ người uống cà phê có 55 người thêm đường, 65 người thêm sữa và 30 người thêm cả đường và sữa. Gọi $A$ là tập hợp người thêm đường, $B$ là tập hợp người thêm sữa.", subs: {
+    a: "$A \\cup B$ là tập hợp những người uống cà phê có thêm cả đường và sữa.",
+    b: "$n(A) = 55$; $n(B) = 65$; $n(A \\cap B) = 30$.",
+    c: "Số người uống cà phê thêm ít nhất đường hoặc sữa là $120$.",
+    d: "Số người uống cà phê không thêm cả đường và sữa là $35$." } },
+  { q: "Các mệnh đề sau đúng hay sai?", subs: {
+    a: "Tập hợp $(-\\infty; 2) \\cap (-3; +\\infty) = (-3; 2)$.",
+    b: "Cho $M = [-3; 6]$ và $N = (-\\infty; -2] \\cup (3; +\\infty)$. Khi đó $M \\cap N = (-\\infty; -2] \\cup (3; 6]$.",
+    c: "Cho $X = (-4; 3)$, $Y = \\{x \\in \\mathbb{R} : -4 < 2x < 10\\}$. Khi đó $X \\cup Y = [-4; 5)$.",
+    d: "Cho số thực $a < 0$. Điều kiện cần và đủ để $(-\\infty; 9a) \\cap \\left(\\dfrac{4}{a}; +\\infty\\right) \\neq \\varnothing$ là $-\\dfrac{2}{3} < a < \\dfrac{2}{3}$." } },
+  { q: "Cho tập hợp $A = \\{x \\in \\mathbb{R} \\mid (x^2 - 6x + 5)(x - m) = 0\\}$. Các mệnh đề sau đúng hay sai?", subs: {
+    a: "$1 \\in A$.",
+    b: "$\\{1, 5\\} \\subset A$.",
+    c: "Tập hợp $A$ có 8 tập con với mọi giá trị của tham số $m$.",
+    d: "Có hai giá trị của tham số $m$ để tổng tất cả các phần tử của tập $A$ bằng 6." } }
+];
+const D2_PART3 = [
+  { q: "Cho hai tập hợp $A = \\{x \\in \\mathbb{N} \\mid 3 \\le x \\le 11\\}$ và $B = \\{x \\in \\mathbb{Z} \\mid -3 \\le x < 6\\}$. Tìm số phần tử của $A \\cup B$.", hint: "Nhập một số" },
+  { q: "Cho tập $A = \\{x \\in \\mathbb{Z} \\mid |x| \\le 6\\}$ và tập $B = [m + 1; +\\infty)$. Có bao nhiêu giá trị $m$ nguyên dương sao cho tập $A \\cap B$ có đúng 5 phần tử?", hint: "Nhập một số" },
+  { q: "Cho tập hợp $A = \\{2k^2 + 3 \\mid k \\in \\mathbb{Z},\\ |k| \\le 3\\}$. Có bao nhiêu tập con của $A$ chứa 3 phần tử?", hint: "Nhập một số" },
+  { q: "Cho hai tập hợp $A = (m; 6]$, $B = (4; 2021 - 5m)$ và $A$, $B$ khác rỗng. Có bao nhiêu giá trị nguyên của $m$ để $A \\setminus B = \\varnothing$?", hint: "Nhập một số" },
+  { q: "Ở lớp 10A, mỗi học sinh đều chơi được ít nhất 1 trong 3 môn: cầu lông, bóng đá, bóng chuyền. Có 11 em chơi bóng đá, 10 em cầu lông, 8 em bóng chuyền; 2 em chơi cả 3 môn; 5 em chơi bóng đá và bóng chuyền; 4 em chơi bóng đá và cầu lông; 4 em chơi bóng chuyền và cầu lông. Hỏi lớp có bao nhiêu học sinh?", hint: "Nhập một số" },
+  { q: "Lớp 10A có $25$ học sinh giỏi ít nhất một môn Toán, Văn, Anh; trong đó $6$ em giỏi cả Toán và Văn, $5$ em giỏi cả Văn và Anh, $4$ em giỏi cả Toán và Anh, $3$ em giỏi cả ba môn. Tính số học sinh chỉ giỏi đúng một môn.", hint: "Nhập một số" }
+];
+
+// ═══════════ SỔ ĐĂNG KÝ ĐỀ (id phải khớp server.js) ═══════════
+const EXAMS = {
+  taphop_de01: { title: 'Bài 02. Tập hợp — Đề số 01', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: PART1, PART2: PART2, PART3: PART3 },
+  taphop_de02: { title: 'Bài 02. Tập hợp — Đề số 02', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: D2_PART1, PART2: D2_PART2, PART3: D2_PART3 }
+};
 
 // ── STATE ──
+let selectedExam = null;
+let E = null;
+let TOTAL = 0;
 let studentInfo = {};
 let ansP1 = {};   // { 1: 'A', ... }
 let ansP2 = {};   // { 1: {a:'D',b:'S',...} }
@@ -464,13 +595,15 @@ async function initWindow() {
 }
 
 function applyWindowState() {
+  const sel = document.getElementById('examSelect');
   const reg = document.getElementById('registration');
   const closed = document.getElementById('closedScreen');
-  const winInfo = document.getElementById('windowInfo');
+  const winInfo = document.getElementById('windowInfoSel');
 
   if (examWindow.open) {
     closed.classList.add('hidden');
-    reg.classList.remove('hidden');
+    sel.classList.remove('hidden');
+    renderExamList();
     if (examWindow.end) {
       winInfo.style.display = 'block';
       winInfo.innerHTML = `🕒 Bài thi đang mở. Hạn nộp bài: <strong>${fmtTime(examWindow.end)}</strong>` +
@@ -479,6 +612,7 @@ function applyWindowState() {
     return;
   }
 
+  sel.classList.add('hidden');
   reg.classList.add('hidden');
   closed.classList.remove('hidden');
   const title = document.getElementById('closedTitle');
@@ -513,6 +647,46 @@ function startCountdownToOpen() {
   setInterval(tick, 1000);
 }
 
+// ── CHỌN ĐỀ ──
+async function renderExamList() {
+  const list = document.getElementById('examList');
+  try {
+    const res = await fetch('/api/exams');
+    const exams = await res.json();
+    list.innerHTML = exams.map(e =>
+      `<button class="exam-card" onclick="selectExam('${e.id}')">
+        <span><span class="ec-title">${e.title}</span><br><span class="ec-sub">${e.subtitle || ''}</span></span>
+        <span class="ec-arrow">›</span>
+      </button>`).join('');
+  } catch(e) {
+    list.innerHTML = '<p style="color:var(--danger)">Không tải được danh sách đề. Vui lòng tải lại trang.</p>';
+  }
+}
+
+function selectExam(id) {
+  if (!EXAMS[id]) return;
+  selectedExam = id;
+  E = EXAMS[id];
+  TOTAL = E.PART1.length + E.PART2.length + E.PART3.length;
+  document.getElementById('hdrTitle').textContent = E.title;
+  document.getElementById('hdrSub').textContent = E.subtitle || '';
+  document.getElementById('regExamTitle').textContent = E.title;
+  document.getElementById('examSelect').classList.add('hidden');
+  document.getElementById('registration').classList.remove('hidden');
+  document.getElementById('fullName').value = '';
+  ['err-name','err-dup'].forEach(x => { const el = document.getElementById(x); if (el) el.style.display = 'none'; });
+  window.scrollTo(0, 0);
+}
+
+function backToSelect() {
+  selectedExam = null; E = null;
+  document.getElementById('hdrTitle').textContent = 'HỆ THỐNG THI TRẮC NGHIỆM';
+  document.getElementById('hdrSub').textContent = 'Chọn đề để bắt đầu làm bài';
+  document.getElementById('registration').classList.add('hidden');
+  document.getElementById('examSelect').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
 // ── REGISTRATION ──
 async function startExam() {
   const fullName = document.getElementById('fullName').value.trim();
@@ -530,7 +704,7 @@ async function startExam() {
   btn.textContent = 'Đang kiểm tra...';
 
   try {
-    const res = await fetch(`/api/check?name=${encodeURIComponent(fullName)}`);
+    const res = await fetch(`/api/check?exam=${encodeURIComponent(selectedExam)}&name=${encodeURIComponent(fullName)}`);
     const data = await res.json();
     if (data.exists) {
       document.getElementById('err-dup').style.display = 'block';
@@ -546,6 +720,7 @@ async function startExam() {
   }
 
   studentInfo = { fullName };
+  ansP1 = {}; ansP2 = {}; ansP3 = {};
   document.getElementById('disp-name').textContent = fullName;
 
   document.getElementById('registration').style.display = 'none';
@@ -587,7 +762,7 @@ function buildExam() {
   t1.innerHTML = '<h2>PHẦN I. Trắc nghiệm nhiều phương án</h2><p>12 câu · mỗi câu chọn một phương án A, B, C hoặc D.</p>';
   container.appendChild(t1);
 
-  PART1.forEach((q, idx) => {
+  E.PART1.forEach((q, idx) => {
     const i = idx + 1;
     addNav(`nav-p1-${i}`, String(i), `p1c${i}`);
     const card = document.createElement('div');
@@ -612,7 +787,7 @@ function buildExam() {
   t2.innerHTML = '<h2>PHẦN II. Trắc nghiệm đúng / sai</h2><p>4 câu · mỗi câu 4 ý a, b, c, d — chọn Đúng hoặc Sai cho từng ý. (Đúng cả 4 ý mới được tính là một câu đúng.)</p>';
   container.appendChild(t2);
 
-  PART2.forEach((q, idx) => {
+  E.PART2.forEach((q, idx) => {
     const i = idx + 1;
     addNav(`nav-p2-${i}`, `Đ${i}`, `p2c${i}`);
     const card = document.createElement('div');
@@ -640,7 +815,7 @@ function buildExam() {
   t3.innerHTML = '<h2>PHẦN III. Trả lời ngắn</h2><p>6 câu · tự điền kết quả vào ô trả lời.</p>';
   container.appendChild(t3);
 
-  PART3.forEach((q, idx) => {
+  E.PART3.forEach((q, idx) => {
     const i = idx + 1;
     addNav(`nav-p3-${i}`, `N${i}`, `p3c${i}`);
     const card = document.createElement('div');
@@ -731,9 +906,9 @@ function markAnswered(navId, on) {
 
 function countAnswered() {
   let c = 0;
-  for (let i = 1; i <= PART1.length; i++) if (ansP1[i]) c++;
-  for (let i = 1; i <= PART2.length; i++) if (isP2Answered(i)) c++;
-  for (let i = 1; i <= PART3.length; i++) if ((ansP3[i] || '').trim()) c++;
+  for (let i = 1; i <= E.PART1.length; i++) if (ansP1[i]) c++;
+  for (let i = 1; i <= E.PART2.length; i++) if (isP2Answered(i)) c++;
+  for (let i = 1; i <= E.PART3.length; i++) if ((ansP3[i] || '').trim()) c++;
   return c;
 }
 
@@ -786,6 +961,7 @@ async function submitExam(autoSubmit = false) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        exam: selectedExam,
         full_name: studentInfo.fullName,
         answers: { p1: ansP1, p2: ansP2, p3: ansP3 }
       })

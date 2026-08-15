@@ -21,6 +21,46 @@ if (!fs.existsSync(CONFIG_FILE)) {
   fs.writeFileSync(CONFIG_FILE, JSON.stringify({ start: null, end: null, durationMinutes: 90 }, null, 2), 'utf8');
 }
 
+// ══════════════════════════════════════════════════════════
+//  SỔ ĐĂNG KÝ ĐỀ (multi-exam) — đáp án + tab lưu cho từng đề
+//  Thêm đề mới = thêm 1 mục ở đây (backend) + 1 mục ở index.html (câu hỏi).
+// ══════════════════════════════════════════════════════════
+const EXAMS = {
+  taphop_de01: {
+    title: 'Bài 02. Tập hợp — Đề số 01',
+    subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn',
+    sheetTab: 'KetQua_TapHop_De01',
+    P1: { 1:'A',2:'D',3:'D',4:'B',5:'B',6:'C',7:'D',8:'B',9:'B',10:'A',11:'C',12:'D' },
+    P2: {
+      1:{a:'D',b:'D',c:'S',d:'S'},
+      2:{a:'D',b:'S',c:'D',d:'D'},
+      3:{a:'S',b:'S',c:'D',d:'D'},
+      4:{a:'S',b:'D',c:'S',d:'S'}
+    },
+    P3choice: {},
+    P3: { 1:'3', 2:'2', 3:'5', 4:'8', 5:'1', 6:'5' },
+    P3accept: { 1:['3'], 2:['2'], 3:['5'], 4:['8'], 5:['1'], 6:['5'] }
+  },
+  taphop_de02: {
+    title: 'Bài 02. Tập hợp — Đề số 02',
+    subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn',
+    sheetTab: 'KetQua_TapHop_De02',
+    P1: { 1:'C',2:'A',3:'B',4:'A',5:'C',6:'D',7:'C',8:'A',9:'C',10:'A',11:'C',12:'B' },
+    P2: {
+      1:{a:'D',b:'D',c:'S',d:'D'},
+      2:{a:'S',b:'D',c:'S',d:'D'},
+      3:{a:'D',b:'S',c:'S',d:'S'},
+      4:{a:'D',b:'D',c:'S',d:'S'}
+    },
+    P3choice: {},
+    P3: { 1:'15', 2:'1', 3:'4', 4:'2', 5:'18', 6:'16' },
+    P3accept: { 1:['15'], 2:['1'], 3:['4'], 4:['2'], 5:['18'], 6:['16'] }
+  }
+};
+const TOTAL_QUESTIONS = 12 + 4 + 6; // = 22 cho mọi đề
+
+function getExam(id) { return EXAMS[id] || null; }
+
 function readData() {
   try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
   catch { return []; }
@@ -40,6 +80,7 @@ function writeConfig(cfg) {
 }
 
 // ── Storage layer (Google Sheet nếu cấu hình, ngược lại dùng JSON cục bộ) ──
+// Mỗi đề lưu vào một tab riêng (sheet). Server truyền tên tab theo từng request.
 async function sheetsCall(payload) {
   const res = await fetch(SHEETS_URL, {
     method: 'POST',
@@ -53,38 +94,42 @@ async function sheetsCall(payload) {
   return data;
 }
 
-// Chống trùng theo TÊN đã chuẩn hoá (bỏ dấu, thường hoá). Khoá này lưu ở
-// trường student_id của bản ghi (và cột dedup trên Google Sheet).
-async function studentExists(fullName) {
+// Chống trùng theo TÊN đã chuẩn hoá (bỏ dấu, thường hoá), TRONG PHẠM VI 1 ĐỀ.
+async function studentExists(examId, fullName) {
+  const exam = getExam(examId);
   const key = normName(fullName);
-  if (!key) return false;
+  if (!exam || !key) return false;
   if (SHEETS_URL) {
-    const r = await sheetsCall({ action: 'check', student_id: key });
+    const r = await sheetsCall({ action: 'check', student_id: key, sheet: exam.sheetTab });
     return !!r.exists;
   }
-  return readData().some(s => normName(s.full_name) === key);
+  return readData().some(s => s.exam === examId && normName(s.full_name) === key);
 }
 
 // Trả về { ok: bool, duplicate?: bool }
-async function saveSubmission(record) {
+async function saveSubmission(examId, record) {
+  const exam = getExam(examId);
   if (SHEETS_URL) {
-    return await sheetsCall({ action: 'submit', record });
+    return await sheetsCall({ action: 'submit', record, sheet: exam.sheetTab });
   }
   const submissions = readData();
-  if (submissions.some(s => s.student_id === record.student_id)) {
+  if (submissions.some(s => s.exam === examId && s.student_id === record.student_id)) {
     return { ok: false, duplicate: true };
   }
-  submissions.push(record);
+  submissions.push({ ...record, exam: examId });
   writeData(submissions);
   return { ok: true };
 }
 
-async function listSubmissions() {
+async function listSubmissions(examId) {
+  const exam = getExam(examId);
   if (SHEETS_URL) {
-    const r = await sheetsCall({ action: 'list' });
+    const r = await sheetsCall({ action: 'list', sheet: exam.sheetTab });
     return r.rows || [];
   }
-  return readData().map(({ answers: _a, ...rest }) => rest);
+  return readData()
+    .filter(s => s.exam === examId)
+    .map(({ answers: _a, ...rest }) => rest);
 }
 
 // Returns { open: bool, reason: string, ...config }
@@ -105,32 +150,6 @@ function examWindowStatus() {
   }
   return { open, reason, start: cfg.start, end: cfg.end, durationMinutes: cfg.durationMinutes, serverNow: new Date().toISOString() };
 }
-
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-
-// ── ĐÁP ÁN — Đề 01: Bài 02 Tập hợp ──
-// Phần I: 12 câu trắc nghiệm A/B/C/D
-const PART1_KEY = {
-  1:'A',2:'D',3:'D',4:'B',5:'B',6:'C',
-  7:'D',8:'B',9:'B',10:'A',11:'C',12:'D'
-};
-// Phần II: 4 câu Đúng/Sai, mỗi câu 4 ý (D = Đúng, S = Sai)
-const PART2_KEY = {
-  1:{a:'D',b:'D',c:'S',d:'S'},
-  2:{a:'D',b:'S',c:'D',d:'D'},
-  3:{a:'S',b:'S',c:'D',d:'D'},
-  4:{a:'S',b:'D',c:'S',d:'S'}
-};
-// Phần III: 6 câu trả lời ngắn (tất cả đều là ĐÁP ÁN SỐ).
-const PART3_CHOICE_KEY = {};                    // đề này không có câu chọn ở Phần III
-const PART3_KEY = {
-  1:'3', 2:'2', 3:'5', 4:'8', 5:'1', 6:'5'
-};
-const PART3_ACCEPT = {
-  1:['3'], 2:['2'], 3:['5'], 4:['8'], 5:['1'], 6:['5']
-};
-const TOTAL_QUESTIONS = 12 + 4 + 6; // = 22
 
 // Chuẩn hoá câu trả lời ngắn: bỏ khoảng trắng, thường hoá, gộp dấu, đồng nhất dấu.
 function normShort(s) {
@@ -153,7 +172,71 @@ function normName(s) {
     .trim();
 }
 
-// Public: exam window status (for students)
+// ── Chấm điểm 1 bài theo đáp án của đề (Phần I/II/III) ──
+function gradeExam(exam, answers) {
+  const p1 = (answers && answers.p1) || {};
+  const p2 = (answers && answers.p2) || {};
+  const p3 = (answers && answers.p3) || {};
+
+  let correct_count = 0;
+  const total = TOTAL_QUESTIONS;
+  const detail = [];
+  const DS = v => (v === 'D' ? 'Đúng' : v === 'S' ? 'Sai' : '(trống)');
+
+  // Phần I — 12 câu trắc nghiệm A/B/C/D
+  for (let q = 1; q <= 12; q++) {
+    const student = (p1[q] || '').toUpperCase();
+    const correct = exam.P1[q];
+    const isCorrect = student === correct;
+    if (isCorrect) correct_count++;
+    detail.push({ label: `Phần I · Câu ${q}`, student: student || '(bỏ trống)', correct, isCorrect });
+  }
+
+  // Phần II — 4 câu Đúng/Sai, đúng khi CẢ 4 ý đều đúng
+  for (let q = 1; q <= 4; q++) {
+    const key = exam.P2[q];
+    const sub = p2[q] || {};
+    let allRight = true;
+    ['a','b','c','d'].forEach(k => {
+      if ((sub[k] || '').toUpperCase() !== key[k]) allRight = false;
+    });
+    if (allRight) correct_count++;
+    const studentStr = ['a','b','c','d'].map(k => `${k}) ${DS((sub[k] || '').toUpperCase())}`).join('  ');
+    const correctStr = ['a','b','c','d'].map(k => `${k}) ${DS(key[k])}`).join('  ');
+    detail.push({ label: `Phần II · Câu ${q}`, student: studentStr, correct: correctStr, isCorrect: allRight });
+  }
+
+  // Phần III — câu chọn (nếu có trong P3choice) hoặc trả lời ngắn (số)
+  for (let q = 1; q <= 6; q++) {
+    let isCorrect, studentDisp;
+    if (exam.P3choice[q]) {
+      const student = (p3[q] || '').toUpperCase();
+      isCorrect = student === exam.P3choice[q];
+      studentDisp = student || '(bỏ trống)';
+    } else {
+      const raw = p3[q] || '';
+      const norm = normShort(raw);
+      const accept = (exam.P3accept[q] || []).map(normShort);
+      isCorrect = norm !== '' && accept.includes(norm);
+      studentDisp = raw.trim() || '(bỏ trống)';
+    }
+    if (isCorrect) correct_count++;
+    detail.push({ label: `Phần III · Câu ${q}`, student: studentDisp, correct: exam.P3[q], isCorrect });
+  }
+
+  const score = parseFloat(((correct_count / total) * 10).toFixed(2));
+  return { score, correct_count, total, detail };
+}
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Danh sách đề cho màn hình chọn đề
+app.get('/api/exams', (req, res) => {
+  res.json(Object.entries(EXAMS).map(([id, e]) => ({ id, title: e.title, subtitle: e.subtitle })));
+});
+
+// Public: exam window status (for students) — dùng chung cho mọi đề
 app.get('/api/exam-window', (req, res) => {
   res.json(examWindowStatus());
 });
@@ -166,7 +249,6 @@ app.post('/api/exam-window', (req, res) => {
   }
   const { start, end, durationMinutes } = req.body;
 
-  // Validate ISO dates (or null)
   if (start && isNaN(new Date(start).getTime())) {
     return res.status(400).json({ error: 'Thời gian bắt đầu không hợp lệ.' });
   }
@@ -187,10 +269,12 @@ app.post('/api/exam-window', (req, res) => {
   res.json({ ok: true, ...examWindowStatus() });
 });
 
-// Check if student already submitted (theo tên, đã chuẩn hoá bỏ dấu)
+// Check if student already submitted a given exam (theo tên chuẩn hoá, theo từng đề)
 app.get('/api/check', async (req, res) => {
+  const examId = req.query.exam;
+  if (!getExam(examId)) return res.status(400).json({ error: 'Đề không hợp lệ.' });
   try {
-    const exists = await studentExists(req.query.name || '');
+    const exists = await studentExists(examId, req.query.name || '');
     res.json({ exists });
   } catch (e) {
     console.error('check error:', e.message);
@@ -200,8 +284,10 @@ app.get('/api/check', async (req, res) => {
 
 // Submit exam
 app.post('/api/submit', async (req, res) => {
-  const { full_name, answers } = req.body;
+  const { exam: examId, full_name, answers } = req.body;
+  const exam = getExam(examId);
 
+  if (!exam) return res.status(400).json({ error: 'Đề không hợp lệ.' });
   if (!full_name || !full_name.trim() || !answers) {
     return res.status(400).json({ error: 'Thiếu thông tin bắt buộc.' });
   }
@@ -212,88 +298,22 @@ app.post('/api/submit', async (req, res) => {
     return res.status(403).json({ error: 'Chưa đến giờ làm bài.' });
   }
 
-  const p1 = (answers && answers.p1) || {};
-  const p2 = (answers && answers.p2) || {};
-  const p3 = (answers && answers.p3) || {};
-
-  let correct_count = 0;
-  const total = TOTAL_QUESTIONS;
-  const detail = [];
-  const DS = v => (v === 'D' ? 'Đúng' : v === 'S' ? 'Sai' : '(trống)');
-
-  // Phần I — 12 câu trắc nghiệm A/B/C/D
-  for (let q = 1; q <= 12; q++) {
-    const student = (p1[q] || '').toUpperCase();
-    const correct = PART1_KEY[q];
-    const isCorrect = student === correct;
-    if (isCorrect) correct_count++;
-    detail.push({
-      label: `Phần I · Câu ${q}`,
-      student: student || '(bỏ trống)',
-      correct, isCorrect
-    });
-  }
-
-  // Phần II — 4 câu Đúng/Sai, đúng khi CẢ 4 ý đều đúng
-  for (let q = 1; q <= 4; q++) {
-    const key = PART2_KEY[q];
-    const sub = p2[q] || {};
-    let allRight = true;
-    ['a','b','c','d'].forEach(k => {
-      if ((sub[k] || '').toUpperCase() !== key[k]) allRight = false;
-    });
-    if (allRight) correct_count++;
-    const studentStr = ['a','b','c','d']
-      .map(k => `${k}) ${DS((sub[k] || '').toUpperCase())}`).join('  ');
-    const correctStr = ['a','b','c','d']
-      .map(k => `${k}) ${DS(key[k])}`).join('  ');
-    detail.push({
-      label: `Phần II · Câu ${q}`,
-      student: studentStr,
-      correct: correctStr,
-      isCorrect: allRight
-    });
-  }
-
-  // Phần III — câu 1 là câu chọn (A–D), câu 2–6 là trả lời ngắn
-  for (let q = 1; q <= 6; q++) {
-    let isCorrect, studentDisp;
-    if (PART3_CHOICE_KEY[q]) {
-      const student = (p3[q] || '').toUpperCase();
-      isCorrect = student === PART3_CHOICE_KEY[q];
-      studentDisp = student || '(bỏ trống)';
-    } else {
-      const raw = p3[q] || '';
-      const norm = normShort(raw);
-      const accept = (PART3_ACCEPT[q] || []).map(normShort);
-      isCorrect = norm !== '' && accept.includes(norm);
-      studentDisp = raw.trim() || '(bỏ trống)';
-    }
-    if (isCorrect) correct_count++;
-    detail.push({
-      label: `Phần III · Câu ${q}`,
-      student: studentDisp,
-      correct: PART3_KEY[q],
-      isCorrect
-    });
-  }
-
-  const score = parseFloat(((correct_count / total) * 10).toFixed(2));
+  const graded = gradeExam(exam, answers);
 
   const record = {
     id: Date.now(),
     student_id: normName(full_name), // khoá chống trùng = tên đã bỏ dấu/thường hoá
     full_name: full_name.trim(),
     answers,
-    score,
-    correct_count,
+    score: graded.score,
+    correct_count: graded.correct_count,
     submitted_at: new Date().toISOString()
   };
 
   try {
-    const result = await saveSubmission(record);
+    const result = await saveSubmission(examId, record);
     if (!result.ok && result.duplicate) {
-      return res.status(409).json({ error: 'Tên này đã nộp bài. Mỗi thí sinh chỉ được làm bài một lần.' });
+      return res.status(409).json({ error: 'Tên này đã nộp bài đề này. Mỗi thí sinh chỉ được làm mỗi đề một lần.' });
     }
     if (!result.ok) {
       throw new Error('save failed');
@@ -303,17 +323,19 @@ app.post('/api/submit', async (req, res) => {
     return res.status(502).json({ error: 'Không lưu được kết quả vào Google Sheet. Vui lòng thử nộp lại.' });
   }
 
-  res.json({ score, correct_count, total, detail });
+  res.json({ score: graded.score, correct_count: graded.correct_count, total: graded.total, detail: graded.detail });
 });
 
-// Admin: view all results
+// Admin: view all results of an exam
 app.get('/api/results', async (req, res) => {
   const token = req.headers['x-admin-token'];
   if (process.env.ADMIN_TOKEN && token !== process.env.ADMIN_TOKEN) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
+  const examId = req.query.exam;
+  if (!getExam(examId)) return res.status(400).json({ error: 'Đề không hợp lệ.' });
   try {
-    const rows = await listSubmissions();
+    const rows = await listSubmissions(examId);
     res.json(rows);
   } catch (e) {
     console.error('results error:', e.message);
