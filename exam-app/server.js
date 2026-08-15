@@ -109,28 +109,26 @@ function examWindowStatus() {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── ĐÁP ÁN — Đề 02: Bài 01 Mệnh đề ──
+// ── ĐÁP ÁN — Đề 01: Bài 02 Tập hợp ──
 // Phần I: 12 câu trắc nghiệm A/B/C/D
 const PART1_KEY = {
-  1:'A',2:'C',3:'D',4:'D',5:'D',6:'D',
-  7:'D',8:'D',9:'D',10:'D',11:'D',12:'D'
+  1:'A',2:'D',3:'D',4:'B',5:'B',6:'C',
+  7:'D',8:'B',9:'B',10:'A',11:'C',12:'D'
 };
 // Phần II: 4 câu Đúng/Sai, mỗi câu 4 ý (D = Đúng, S = Sai)
 const PART2_KEY = {
   1:{a:'D',b:'D',c:'S',d:'S'},
-  2:{a:'D',b:'S',c:'D',d:'S'},
-  3:{a:'D',b:'S',c:'D',d:'S'},
-  4:{a:'D',b:'S',c:'D',d:'D'}
+  2:{a:'D',b:'S',c:'D',d:'D'},
+  3:{a:'S',b:'S',c:'D',d:'D'},
+  4:{a:'S',b:'D',c:'S',d:'S'}
 };
-// Phần III: 6 câu. Câu 1 là câu CHỌN (A–D) để chấm chính xác tuyệt đối;
-// các câu 2–6 là trả lời ngắn (số), nhận nhiều cách gõ (đã chuẩn hoá).
-const PART3_CHOICE_KEY = { 1: 'A' };            // câu chọn → đáp án đúng là A
+// Phần III: 6 câu trả lời ngắn (tất cả đều là ĐÁP ÁN SỐ).
+const PART3_CHOICE_KEY = {};                    // đề này không có câu chọn ở Phần III
 const PART3_KEY = {
-  1:'A. $x \\neq -1$ và $x \\neq -4$',
-  2:'4', 3:'2', 4:'50', 5:'1', 6:'1'
+  1:'3', 2:'2', 3:'5', 4:'8', 5:'1', 6:'5'
 };
 const PART3_ACCEPT = {
-  2:['4'], 3:['2'], 4:['50'], 5:['1'], 6:['1']
+  1:['3'], 2:['2'], 3:['5'], 4:['8'], 5:['1'], 6:['5']
 };
 const TOTAL_QUESTIONS = 12 + 4 + 6; // = 22
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bài 01. Mệnh đề — Đề số 02</title>
+<title>Bài 02. Tập hợp — Đề số 01</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
@@ -236,7 +236,7 @@
 <body>
 
 <header>
-  <h1>BÀI 01. MỆNH ĐỀ — ĐỀ SỐ 02</h1>
+  <h1>BÀI 02. TẬP HỢP — ĐỀ SỐ 01</h1>
   <p>12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn</p>
 </header>
 
@@ -331,109 +331,105 @@
 
 <script>
 // ══════════════════════════════════════════════════════════
-//  DỮ LIỆU ĐỀ THI — Đề 02: Bài 01 Mệnh đề
+//  DỮ LIỆU ĐỀ THI — Đề 01: Bài 02 Tập hợp
 // ══════════════════════════════════════════════════════════
 
 // PHẦN I — 12 câu trắc nghiệm 4 phương án
 const PART1 = [
-  { q: "Trong các câu sau, câu nào là mệnh đề?", opts: {
-    A: "Số 2 là số chẵn.",
-    B: "Trời hôm nay mát quá!",
-    C: "Bạn có thích học toán không?",
-    D: "Bạn bao nhiêu tuổi?" } },
-  { q: "Trong các câu sau, câu nào không là mệnh đề?", opts: {
-    A: "$10^2$ là số chia hết cho $5$.",
-    B: "Hình thoi có bốn góc bằng nhau.",
-    C: "Bạn ăn cơm chưa?",
-    D: "Hình vuông có bốn cạnh bằng nhau." } },
-  { q: "Cho mệnh đề $P$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 > 0$\". Mệnh đề phủ định của mệnh đề $P$ là", opts: {
-    A: "$\\overline{P}$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 = 0$\".",
-    B: "$\\overline{P}$: \"$\\exists x \\in \\mathbb{R}: x^2 + 1 < 0$\".",
-    C: "$\\overline{P}$: \"$\\forall x \\in \\mathbb{R}: x^2 + 1 \\le 0$\".",
-    D: "$\\overline{P}$: \"$\\exists x \\in \\mathbb{R}: x^2 + 1 \\le 0$\"." } },
-  { q: "Cho mệnh đề đúng: $A \\Rightarrow B$. Phát biểu nào sau đây không thể dùng để phát biểu mệnh đề $A \\Rightarrow B$?", opts: {
-    A: "Nếu $A$ thì $B$.",
-    B: "$A$ kéo theo $B$.",
-    C: "$A$ là điều kiện đủ để có $B$.",
-    D: "$A$ là điều kiện cần để có $B$." } },
-  { q: "Cho mệnh đề kéo theo: \"Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau\". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?", opts: {
-    A: "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau.",
-    B: "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau.",
-    C: "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau.",
-    D: "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau." } },
-  { q: "Cho hai mệnh đề: $P$: \"Tứ giác $ABCD$ là hình vuông\"; $Q$: \"Tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau\". Mệnh đề nào sau đây là phát biểu của mệnh đề $P \\Leftrightarrow Q$?", opts: {
-    A: "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật.",
-    B: "Nếu tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau thì tứ giác $ABCD$ là hình vuông.",
-    C: "Nếu tứ giác $ABCD$ là hình vuông thì tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau.",
-    D: "Tứ giác $ABCD$ là hình vuông khi và chỉ khi tứ giác $ABCD$ là hình chữ nhật có hai đường chéo vuông góc với nhau." } },
-  { q: "Cho các mệnh đề sau. Tìm mệnh đề đúng?", opts: {
-    A: "Điều kiện cần và đủ để một số tự nhiên chia hết cho $12$ là số đó chia hết cho $4$.",
-    B: "Điều kiện cần và đủ để tứ giác là hình vuông là nó có hai đường chéo vuông góc.",
-    C: "Điều kiện cần và đủ để $a + b$ là số chẵn là $a$ và $b$ đều là số chẵn.",
-    D: "Điều kiện cần và đủ để $a.b$ là số lẻ là $a, b$ đều lẻ." } },
-  { q: "Mệnh đề chứa biến $P$: \"$x + 4 = 0$\" trở thành một mệnh đề đúng với", opts: {
-    A: "$x = 4$.",
-    B: "$x = -1$.",
-    C: "$x = 1$.",
-    D: "$x = -4$." } },
-  { q: "Trong các khẳng định sau, khẳng định nào đúng với mọi giá trị của $x$?", opts: {
-    A: "$3x > x$.",
-    B: "$3x < x$.",
-    C: "$3x^2 > x^2$.",
-    D: "$3 + x > 1 + x$." } },
-  { q: "Cho mệnh đề: \"Nếu hai tam giác bằng nhau thì diện tích hai tam giác đó bằng nhau\". Trong các mệnh đề sau đây, đâu là mệnh đề đảo của mệnh đề trên?", opts: {
-    A: "Nếu hai tam giác có diện tích không bằng nhau thì hai tam giác đó không bằng nhau.",
-    B: "Nếu hai tam giác bằng nhau thì hai tam giác đó có chu vi bằng nhau.",
-    C: "Nếu hai tam giác không bằng nhau thì diện tích hai tam giác đó không bằng nhau.",
-    D: "Nếu hai tam giác có diện tích bằng nhau thì hai tam giác đó bằng nhau." } },
-  { q: "Mệnh đề \"Có ít nhất một số tự nhiên khác $0$\" mô tả mệnh đề nào dưới đây?", opts: {
-    A: "$\\forall x \\in \\mathbb{N}: x \\neq 0$.",
-    B: "$\\exists x \\in \\mathbb{N}: x = 0$.",
-    C: "$\\exists x \\in \\mathbb{Z}: x \\neq 0$.",
-    D: "$\\exists x \\in \\mathbb{N}: x \\neq 0$." } },
-  { q: "Mệnh đề nào sau đây là đúng?", opts: {
-    A: "$\\forall n \\in \\mathbb{N}: n^2 + 3n = 4$.",
-    B: "$\\forall n \\in \\mathbb{N}: n^2 > 0$.",
-    C: "$\\forall n \\in \\mathbb{N}: n^2 - 4 = 0$.",
-    D: "$\\forall n \\in \\mathbb{N}: 2n + 1$ là số lẻ." } }
+  { q: "Cho tập hợp $A = \\{x \\in \\mathbb{R} \\mid x^2 - x - 2 = 0\\}$. Viết lại tập $A$ bằng cách liệt kê các phần tử?", opts: {
+    A: "$A = \\{-1; 2\\}$.",
+    B: "$A = \\{-1\\}$.",
+    C: "$A = \\{2\\}$.",
+    D: "$A = \\{1; -2\\}$." } },
+  { q: "Cho tập hợp $A = \\{x \\in \\mathbb{R} \\mid 0 \\le x \\le 2026\\}$. Khi đó", opts: {
+    A: "$A = (0; 2026)$.",
+    B: "$A = (0; 2026]$.",
+    C: "$A = [0; 2026)$.",
+    D: "$A = [0; 2026]$." } },
+  { q: "Cho tập hợp $M = \\{x \\in \\mathbb{R} \\mid 2 \\le x < 5\\}$. Hãy viết tập $M$ dưới dạng khoảng, đoạn.", opts: {
+    A: "$M = (2; 5)$.",
+    B: "$M = (2; 5]$.",
+    C: "$M = [2; 5]$.",
+    D: "$M = [2; 5)$." } },
+  { q: "Phần bù của $[0; 2)$ trong $\\mathbb{R}$ là", opts: {
+    A: "$(-\\infty; -2]$.",
+    B: "$(-\\infty; 0) \\cup [2; +\\infty)$.",
+    C: "$(-\\infty; 2]$.",
+    D: "$[2; +\\infty)$." } },
+  { q: "Ký hiệu nào sau đây dùng để viết đúng mệnh đề: \"5 là một số tự nhiên\"?", opts: {
+    A: "$5 \\subset \\mathbb{N}$.",
+    B: "$5 \\in \\mathbb{N}$.",
+    C: "$5 < \\mathbb{N}$.",
+    D: "$5 \\le \\mathbb{N}$." } },
+  { q: "Cho hai tập hợp $A$ và $B$. Hình nào sau đây minh họa $A$ là tập con của $B$?", opts: {
+    A: "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='58' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='92' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><text x='36' y='50' font-size='15' font-weight='700' fill='#1f2937'>A</text><text x='108' y='50' font-size='15' font-weight='700' fill='#1f2937'>B</text></svg>",
+    B: "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='58' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='92' cy='45' r='30' fill='none' stroke='#1f2937' stroke-width='2'/><text x='36' y='50' font-size='15' font-weight='700' fill='#1f2937'>B</text><text x='108' y='50' font-size='15' font-weight='700' fill='#1f2937'>A</text></svg>",
+    C: "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='78' cy='45' r='36' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='64' cy='48' r='16' fill='none' stroke='#1f2937' stroke-width='2'/><text x='104' y='26' font-size='15' font-weight='700' fill='#1f2937'>B</text><text x='58' y='53' font-size='14' font-weight='700' fill='#1f2937'>A</text></svg>",
+    D: "<svg viewBox='0 0 150 90' width='150' height='90' style='max-width:100%;display:block'><circle cx='78' cy='45' r='36' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='64' cy='48' r='16' fill='none' stroke='#1f2937' stroke-width='2'/><text x='104' y='26' font-size='15' font-weight='700' fill='#1f2937'>A</text><text x='58' y='53' font-size='14' font-weight='700' fill='#1f2937'>B</text></svg>" } },
+  { q: "Cho tập hợp $A = \\{a; b; c\\}$. Khẳng định nào sau đây đúng?", opts: {
+    A: "$a \\subset A$.",
+    B: "$\\{a\\} \\in A$.",
+    C: "$\\varnothing \\not\\subset A$.",
+    D: "$A \\subset A$." } },
+  { q: "Cho tập hợp $B = \\{x \\in \\mathbb{N} \\mid -1 \\le x \\le 2\\}$. Tập hợp $B$ có bao nhiêu phần tử?", opts: {
+    A: "$1$.",
+    B: "$3$.",
+    C: "$4$.",
+    D: "$2$." } },
+  { q: "Cho các tập hợp $A = \\left[-3; \\dfrac{3}{2}\\right]$, $B = (-1; +\\infty)$. Khi đó tập hợp $A \\cap B$ bằng:", opts: {
+    A: "$\\left\\{x \\in \\mathbb{R} \\mid -3 \\le x \\le \\dfrac{3}{2}\\right\\}$.",
+    B: "$\\left\\{x \\in \\mathbb{R} \\mid -1 < x \\le \\dfrac{3}{2}\\right\\}$.",
+    C: "$\\{x \\in \\mathbb{R} \\mid -3 < x \\le -1\\}$.",
+    D: "$\\{x \\in \\mathbb{R} \\mid x \\ge -1\\}$." } },
+  { q: "Cho các tập $A = \\{x \\in \\mathbb{R} \\mid x \\ge -1\\}$, $B = \\{x \\in \\mathbb{R} \\mid x < 3\\}$. Tập $\\mathbb{R} \\setminus (A \\cap B)$ là:", opts: {
+    A: "$(-\\infty; -1) \\cup [3; +\\infty)$.",
+    B: "$(-1; 3]$.",
+    C: "$[-1; 3)$.",
+    D: "$(-\\infty; -1] \\cup (3; +\\infty)$." } },
+  { q: "Tập hợp nào là tập hợp rỗng, trong các tập hợp sau?", opts: {
+    A: "$\\{x \\in \\mathbb{R} \\mid 6x^2 - 7x + 1 = 0\\}$.",
+    B: "$\\{x \\in \\mathbb{Z} \\mid |x| < 1\\}$.",
+    C: "$\\{x \\in \\mathbb{Q} \\mid x^2 - 4x + 2 = 0\\}$.",
+    D: "$\\{x \\in \\mathbb{R} \\mid x^2 - 4x + 3 = 0\\}$." } },
+  { q: "Cho $A$, $B$ là hai tập hợp bất kì. Phần gạch sọc trong hình vẽ bên dưới minh họa tập hợp nào sau đây?<svg viewBox='0 0 170 100' width='170' height='100' style='max-width:100%;display:block;margin-top:6px'><defs><clipPath id='ven12'><circle cx='66' cy='50' r='34'/></clipPath></defs><circle cx='100' cy='50' r='34' fill='#1a56db' fill-opacity='0.35' clip-path='url(#ven12)'/><circle cx='66' cy='50' r='34' fill='none' stroke='#1f2937' stroke-width='2'/><circle cx='100' cy='50' r='34' fill='none' stroke='#1f2937' stroke-width='2'/><text x='40' y='55' font-size='15' font-weight='700' fill='#1f2937'>A</text><text x='120' y='55' font-size='15' font-weight='700' fill='#1f2937'>B</text></svg>", opts: {
+    A: "$A \\cup B$.",
+    B: "$B \\setminus A$.",
+    C: "$A \\setminus B$.",
+    D: "$A \\cap B$." } }
 ];
 
 // PHẦN II — 4 câu Đúng/Sai, mỗi câu 4 ý
 const PART2 = [
-  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
-    a: "Việt Nam là quốc gia thuộc Châu Á.",
-    b: "$\\sqrt{5}$ là số vô tỉ.",
-    c: "Phương trình $x^2 + 3 = 0$ có nghiệm.",
-    d: "Hai đường chéo của một hình bình hành bằng nhau." } },
-  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
-    a: "Nếu $a$ và $b$ là các số lẻ thì $a + b$ là số chẵn.",
-    b: "Nếu $x$ chia hết cho 3 thì $x$ chia hết cho 6.",
-    c: "Nếu tứ giác $ABCD$ là hình thoi thì tứ giác $ABCD$ có hai đường chéo vuông góc với nhau.",
-    d: "Nếu $a < b$ thì $a^2 < b^2$." } },
-  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
-    a: "$2n + 1$ là số tự nhiên lẻ với $n$ là số tự nhiên.",
-    b: "$p$ là số lẻ với $p$ là số nguyên tố.",
-    c: "Số tự nhiên $n$ chia hết cho 6 thì chia hết cho 2 và 3.",
-    d: "Số $2^n$ là số chẵn với $n$ là số tự nhiên." } },
-  { q: "Xét tính đúng sai của các mệnh đề sau:", subs: {
-    a: "$n(n+1)$ là số chẵn với $n$ là số tự nhiên.",
-    b: "$n(n+2)$ chia hết cho $8$ với $n$ là số tự nhiên.",
-    c: "$n^3 + 5n$ chia hết cho $6$ với $n$ là số tự nhiên.",
-    d: "$25^n + 33^n - 2^{3n} - 4^{2n}$ chia hết cho $17$ với $n$ là số tự nhiên." } }
+  { q: "Cho hai tập hợp $M = \\{x \\in \\mathbb{N} \\mid -1 \\le x \\le 2\\}$, $N = \\{-1; 0; 2\\}$. Trong mỗi ý a), b), c), d) dưới đây chọn đúng hoặc sai.", subs: {
+    a: "Viết lại tập $M$ bằng cách liệt kê các phần tử, ta có $M = \\{0; 1; 2\\}$.",
+    b: "$M \\cap N = \\{0; 2\\}$.",
+    c: "$M \\cup N = \\{0; 2\\}$.",
+    d: "$M \\setminus N = \\{-1\\}$." } },
+  { q: "Cho hai tập hợp $A = \\{x \\in \\mathbb{R} \\mid 2x - 1 \\ge 0\\}$; $B = \\{x \\in \\mathbb{R} \\mid 2x - 2024 < 0\\}$.", subs: {
+    a: "$B = (-\\infty; 1012)$.",
+    b: "$A = \\left(\\dfrac{1}{2}; +\\infty\\right)$.",
+    c: "$C_{\\mathbb{R}} A = \\left(-\\infty; \\dfrac{1}{2}\\right)$.",
+    d: "$A \\setminus B = [1012; +\\infty)$." } },
+  { q: "Cho $A = [-1; 3)$; $B = (m - 6; m + 7)$ với $m$ là tham số.", subs: {
+    a: "Tập $A$ chứa 5 phần tử là những số nguyên.",
+    b: "$A \\cap B = [0; 3)$ khi $m = 6$.",
+    c: "$A \\subset B$ khi $-4 \\le m < 5$.",
+    d: "Gọi $S$ là tập hợp tất cả các giá trị nguyên của $m$ để $A \\cap B$ chứa đúng 2 phần tử là số nguyên. Tổng các phần tử của $S$ là 15." } },
+  { q: "Cho tập $A = (0; 3]$, $B = [3; 5]$ và $C = (m - 1; m + 1)$.", subs: {
+    a: "$A \\cap B = \\varnothing$.",
+    b: "Điều kiện để $C \\subset A$ là $1 \\le m \\le 2$.",
+    c: "Điều kiện để $B \\cap C = \\varnothing$ là $m > 6$ hoặc $m < 2$.",
+    d: "Có 3 giá trị nguyên của tham số $m$ để $B \\setminus C = \\varnothing$." } }
 ];
 
 // PHẦN III — 6 câu trả lời ngắn
 const PART3 = [
-  { q: "Tìm tất cả các giá trị thực của $x$ để mệnh đề $P$: \"$x^2 + 5x + 4 = 0$\" là mệnh đề sai?", choices: {
-    A: "$x \\neq -1$ và $x \\neq -4$",
-    B: "$x = -1$ hoặc $x = -4$",
-    C: "$x = 1$ hoặc $x = 4$",
-    D: "Với mọi $x \\in \\mathbb{R}$" } },
-  { q: "Có bao nhiêu số nguyên $n$ để $P(n)$: \"$2n^3 + n^2 + 7n + 1$ chia hết cho $2n - 1$\" là mệnh đề đúng?", hint: "Nhập một số" },
-  { q: "Cho các mệnh đề: $A$: \"Nếu tam giác $ABC$ là tam giác đều có cạnh bằng $a$, đường cao là $h$ thì $h = \\dfrac{a\\sqrt{3}}{2}$\". $B$: \"Tứ giác có bốn cạnh bằng nhau là hình vuông\". $C$: \"$15$ là số nguyên tố\". $D$: \"$\\sqrt{125}$ là một số nguyên\". Hãy cho biết trong các mệnh đề sau có bao nhiêu mệnh đề sai: $A \\Rightarrow B$, $B \\Rightarrow C$, $A \\Rightarrow D$.", hint: "Nhập một số" },
-  { q: "Xét mệnh đề $P$: \"Cho $n$ là số nguyên tố lớn nhất nhỏ hơn $10$\" và mệnh đề $Q$: \"Cho $M$ là số nguyên dương nhỏ nhất thỏa mãn: $M > n^2$\". Biết mệnh đề kéo theo $P \\Rightarrow Q$ là đúng. Xác định $M$ thỏa mãn.", hint: "Nhập một số" },
-  { q: "Cho mệnh đề $P$: \"$x^2 + x + 3$ là số dương với $x$ là số thực\" và các mệnh đề sau: $A$: \"$x^2 + x + 3$ là số không dương với $x$ là số thực\". $B$: \"$x^2 + x + 3$ là số âm với $x$ là số thực\". $C$: \"$x^2 + x + 3$ là số không âm với $x$ là số thực\". Hãy cho biết có bao nhiêu mệnh đề là mệnh đề phủ định của mệnh đề $P$?", hint: "Nhập một số" },
-  { q: "Trong các mệnh đề sau đây, có bao nhiêu mệnh đề sai? $A$: \"$\\exists x \\in \\mathbb{Z}, 2x^2 - 32 = 0$\". $B$: \"$\\exists n \\in \\mathbb{N}, (n^2 + 11n + 2)$ chia hết cho $11$\". $C$: \"Tồn tại số nguyên tố chia hết cho $5$\". $D$: \"$\\exists n \\in \\mathbb{N}, (n^2 + 1)$ chia hết cho $4$\".", hint: "Nhập một số" }
+  { q: "Cho tập hợp $X = \\{1; 2; 3\\}$. Số tập con có 2 phần tử của $X$ là bao nhiêu?", hint: "Nhập một số" },
+  { q: "Cho tập hợp $A = (-\\infty; 3)$ và $B = [-2; 5)$. Số phần tử nguyên dương của tập $C = A \\cap B$ là bao nhiêu?", hint: "Nhập một số" },
+  { q: "Cho khoảng $A = (-1; m + 2)$ và nửa khoảng $B = [3m - 4; 14)$ ($m$ là tham số). Gọi $S$ là tập hợp tất cả các số nguyên $m$ sao cho $A \\cup B = (-1; 14)$. Tổng các phần tử của tập hợp $S$ là bao nhiêu?", hint: "Nhập một số" },
+  { q: "Cho hai tập $A = (-\\infty; m)$ và $B = [2m - 2; 2m + 2]$. Số giá trị nguyên của $m$ nhỏ hơn 6 để $(C_{\\mathbb{R}} A) \\cap B \\neq \\varnothing$ là bao nhiêu?", hint: "Nhập một số" },
+  { q: "Cho $A = \\{x \\in \\mathbb{R} \\mid |mx - 3| = mx - 3\\}$, $B = \\{x \\in \\mathbb{R} \\mid x^2 - 4 = 0\\}$. Tổng các giá trị nguyên dương của $m$ để $B \\setminus A = B$ là bao nhiêu?", hint: "Nhập một số" },
+  { q: "Bạn An thống kê số ngày có mưa và có nắng tại sân nhà của mình vào khung giờ từ 12 giờ đến 13 giờ trong tháng 8 năm 2024 và được kết quả như sau: 12 ngày có mưa, 24 ngày có nắng, trong đó có 10 ngày vừa có cả mưa và có cả nắng. Trong khoảng thời gian bạn An thống kê, số ngày không có mưa và cũng không có nắng là bao nhiêu?", hint: "Nhập một số" }
 ];
 
 const TOTAL = PART1.length + PART2.length + PART3.length; // 22
