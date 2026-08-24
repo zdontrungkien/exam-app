@@ -511,6 +511,15 @@ function bptP3() {
   return "<svg viewBox='0 0 220 200' width='230' height='210' style='max-width:100%;display:block;margin-top:6px'><polygon points='190,0 0,0 0,200 90,200' fill='#1a56db' fill-opacity='0.18'/>" + bptAxes() + "<line x1='90' y1='200' x2='190' y2='0' stroke='#1a56db' stroke-width='2'/><circle cx='110' cy='160' r='3' fill='#e02424'/><text x='116' y='164' font-size='11' fill='#1f2937'>(0;-3)</text><circle cx='140' cy='100' r='3' fill='#e02424'/><text x='138' y='92' font-size='11' fill='#1f2937'>(3/2;0)</text></svg>";
 }
 
+// Miền nghiệm hệ 2 BPT (giao 2 nửa mặt phẳng) — Câu 11: chứa O
+function hbpt11() {
+  return "<svg viewBox='0 0 220 200' width='230' height='210' style='max-width:100%;display:block;margin-top:6px'><polygon points='123,67 190,200 0,200 0,190' fill='#1a56db' fill-opacity='0.18'/>" + bptAxes() + "<line x1='90' y1='0' x2='190' y2='200' stroke='#1a56db' stroke-width='2'/><line x1='0' y1='190' x2='190' y2='0' stroke='#0f766e' stroke-width='2'/></svg>";
+}
+// Miền nghiệm hệ 2 BPT — Câu 12: chứa điểm (-1;0)
+function hbpt12() {
+  return "<svg viewBox='0 0 220 200' width='230' height='210' style='max-width:100%;display:block;margin-top:6px'><polygon points='120,110 10,0 0,0 0,200 90,200' fill='#1a56db' fill-opacity='0.18'/>" + bptAxes() + "<line x1='90' y1='200' x2='157' y2='0' stroke='#1a56db' stroke-width='2'/><line x1='10' y1='0' x2='210' y2='200' stroke='#0f766e' stroke-width='2'/><circle cx='90' cy='100' r='3' fill='#e02424'/><text x='60' y='96' font-size='11' fill='#1f2937'>(-1;0)</text></svg>";
+}
+
 // ═══════════ ĐỀ 02 — Bài 02 Tập hợp ═══════════
 const D2_PART1 = [
   { q: "Hình nào sau đây minh họa tập hợp $A$ là con của tập hợp $B$?", opts: {
@@ -633,11 +642,85 @@ const D3_PART3 = [
   { q: "Một xưởng có hai máy sản xuất sản phẩm I và II. Một tấn loại I lãi 2 triệu, một tấn loại II lãi 1,6 triệu. Sản xuất 1 tấn loại I cần máy 1 chạy 3 giờ, máy 2 chạy 1 giờ; 1 tấn loại II cần máy 1 chạy 1 giờ, máy 2 chạy 1 giờ. Mỗi ngày máy 1 chạy không quá 6 giờ, máy 2 không quá 4 giờ. Gọi $a$ là lợi nhuận khi hai máy chạy hết công suất; $b, c$ lần lượt là lợi nhuận khi chỉ sản xuất loại I và chỉ loại II (chạy hết công suất). Tính $S = a + b + c$ (triệu đồng).", hint: "Nhập một số (ví dụ 17,2)" }
 ];
 
+// ═══════════ ĐỀ 04 — Bài 04 Hệ bất phương trình bậc nhất hai ẩn ═══════════
+const D4_PART1 = [
+  { q: "Cho hệ bất phương trình $\\begin{cases} x + 3y - 2 \\ge 0 \\\\ 2x + y + 1 \\le 0 \\end{cases}$. Trong các điểm sau, điểm nào thuộc miền nghiệm của hệ bất phương trình?", opts: {
+    A: "$M(0; 1)$.", B: "$N(-1; 1)$.", C: "$P(1; 3)$.", D: "$Q(-1; 0)$." } },
+  { q: "Điểm $M(0; -3)$ thuộc miền nghiệm của hệ bất phương trình nào sau đây?", opts: {
+    A: "$\\begin{cases} 2x - y \\le 3 \\\\ 10x - 5y \\ge -8 \\end{cases}$.",
+    B: "$\\begin{cases} 2x - y > 3 \\\\ 10x - 5y \\ge -8 \\end{cases}$.",
+    C: "$\\begin{cases} 2x - y > -3 \\\\ 10x - 5y < -8 \\end{cases}$.",
+    D: "$\\begin{cases} 2x - y \\le -3 \\\\ 10x - 5y \\le -8 \\end{cases}$." } },
+  { q: "Cặp số $(x; y)$ nào sau đây không là nghiệm của hệ bất phương trình $\\begin{cases} x - 2y \\le 2 \\\\ -2x + y \\le -4 \\\\ x + y \\le 5 \\end{cases}$?", opts: {
+    A: "$(2; 0)$.", B: "$(4; 1)$.", C: "$(3; 2)$.", D: "$(6; 0)$." } },
+  { q: "Cặp số $(x; y)$ nào sau đây là nghiệm của hệ bất phương trình $\\begin{cases} x + y \\ge 2 \\\\ x + 3y \\le 7 \\end{cases}$?", opts: {
+    A: "$(1; 2)$.", B: "$(3; 0)$.", C: "$(0; 4)$.", D: "$(-1; 8)$." } },
+  { q: "Cho hệ bất phương trình $\\begin{cases} x - y > 5 \\\\ 2x + y < 3 \\end{cases}$. Cặp số $(x; y)$ nào sau đây là một nghiệm của hệ?", opts: {
+    A: "$(3; 1)$.", B: "$(1; -5)$.", C: "$(3; -1)$.", D: "$(1; 2)$." } },
+  { q: "Cho các hệ bất phương trình sau: 1) $\\begin{cases} x - 4y \\le 0 \\\\ x \\ge 0 \\\\ y \\ge 0 \\end{cases}$; 2) $\\begin{cases} x - 2y > 5 \\\\ x^2 > 3y \\end{cases}$; 3) $\\begin{cases} x - 2y > 2 \\\\ x + 3y > 0 \\end{cases}$; 4) $\\begin{cases} x > -2 \\\\ 5x - \\sqrt{3}y < \\sqrt{11} \\end{cases}$. Có bao nhiêu hệ là hệ bất phương trình bậc nhất hai ẩn?", opts: {
+    A: "$0$.", B: "$3$.", C: "$2$.", D: "$1$." } },
+  { q: "Trong các hệ bất phương trình sau, hệ nào không là hệ bất phương trình bậc nhất hai ẩn?", opts: {
+    A: "$\\begin{cases} x^2 \\ge 0 \\\\ 20x + 3y \\le 10 \\end{cases}$.",
+    B: "$\\begin{cases} x < 0 \\\\ 2x - 3y \\ge 10 \\end{cases}$.",
+    C: "$\\begin{cases} x + y \\ge 2024 \\\\ y - x < 0 \\end{cases}$.",
+    D: "$\\begin{cases} x > 0 \\\\ y > 0 \\end{cases}$." } },
+  { q: "Điều kiện để hệ $\\begin{cases} ax + by < 0 \\\\ 2x + 5y \\ge -3 \\end{cases}$ là một hệ bất phương trình bậc nhất hai ẩn $x$, $y$ là:", opts: {
+    A: "$a \\neq 0$.", B: "$b \\neq 0$.", C: "$a^2 + b^2 \\ge 0$.", D: "$a^2 + b^2 \\neq 0$." } },
+  { q: "Điểm $M(2; 3)$ thuộc miền nghiệm của hệ bất phương trình bậc nhất hai ẩn nào sau đây?", opts: {
+    A: "$\\begin{cases} x + 3y \\ge 1 \\\\ x - y < 0 \\end{cases}$.",
+    B: "$\\begin{cases} x + 3y \\ge 1 \\\\ x - y > 0 \\end{cases}$.",
+    C: "$\\begin{cases} x + 3y < 1 \\\\ x - y < 0 \\end{cases}$.",
+    D: "$\\begin{cases} x - 3y \\ge 1 \\\\ x - y > 0 \\end{cases}$." } },
+  { q: "Cho hệ bất phương trình $(I)$ $\\begin{cases} 4x - y - 6 > 0 \\\\ y - 1 > 0 \\end{cases}$. Điểm nào sau đây không thuộc miền nghiệm của hệ $(I)$?", opts: {
+    A: "$M(5; 6)$.", B: "$N(4; 3)$.", C: "$P(4; 1)$.", D: "$Q(3; 2)$." } },
+  { q: "Phần được tô (không kể biên) trong hình vẽ dưới đây biểu diễn miền nghiệm của hệ bất phương trình nào? Miền nghiệm chứa gốc tọa độ $O$." + hbpt11(), opts: {
+    A: "$\\begin{cases} 2x + y > 3 \\\\ x - y < -1 \\end{cases}$.",
+    B: "$\\begin{cases} 2x + y > 3 \\\\ x - y > -1 \\end{cases}$.",
+    C: "$\\begin{cases} 2x + y < 3 \\\\ x - y < -1 \\end{cases}$.",
+    D: "$\\begin{cases} 2x + y < 3 \\\\ x - y > -1 \\end{cases}$." } },
+  { q: "Phần được tô (không kể biên) trong hình vẽ dưới đây biểu diễn miền nghiệm của hệ bất phương trình nào? Miền nghiệm chứa điểm $(-1; 0)$." + hbpt12(), opts: {
+    A: "$\\begin{cases} 3x - y < 2 \\\\ x + y < 0 \\end{cases}$.",
+    B: "$\\begin{cases} 3x - y < 2 \\\\ x + y > 0 \\end{cases}$.",
+    C: "$\\begin{cases} 3x + y < -2 \\\\ x + y < 0 \\end{cases}$.",
+    D: "$\\begin{cases} 3x + y > -2 \\\\ x + y > 0 \\end{cases}$." } }
+];
+const D4_PART2 = [
+  { q: "Cho hệ bất phương trình $\\begin{cases} -4x + 2y \\le 3 \\\\ 4y < 1 \\end{cases}$.", subs: {
+    a: "Hệ bất phương trình đã cho là hệ bất phương trình bậc nhất hai ẩn.",
+    b: "Cặp số $(-1; 0)$ là một nghiệm của hệ bất phương trình trên.",
+    c: "Cặp số $(0; -1)$ là một nghiệm của hệ bất phương trình đã cho.",
+    d: "Cặp số $(1; 1)$ là một nghiệm của hệ bất phương trình trên." } },
+  { q: "Cho hệ bất phương trình $\\begin{cases} x \\le 0 \\\\ y < 0 \\\\ x - 3y \\ge 1 \\end{cases}$.", subs: {
+    a: "Hệ bất phương trình đã cho không phải là hệ bất phương trình bậc nhất hai ẩn.",
+    b: "Cặp số $(0; -1)$ là một nghiệm của hệ bất phương trình trên.",
+    c: "Cặp số $(-2; -1)$ không là nghiệm của hệ bất phương trình đã cho.",
+    d: "Cặp số $(-6; -2)$ là một nghiệm của hệ bất phương trình trên." } },
+  { q: "Cho hệ bất phương trình $\\begin{cases} x + 2y \\le 30 \\\\ y > 5 \\\\ -2x + 6y > 40 \\end{cases}$.", subs: {
+    a: "Hệ trên là một hệ bất phương trình bậc nhất hai ẩn.",
+    b: "Cặp số $(-2; 8)$ là một nghiệm của hệ bất phương trình trên.",
+    c: "Cặp số $(3; 1)$ là một nghiệm của hệ bất phương trình trên.",
+    d: "Cặp số $(-2; -1)$ là một nghiệm của hệ bất phương trình trên." } },
+  { q: "Cho hệ bất phương trình $(I)$ $\\begin{cases} 3x + 2y \\ge 9 \\\\ x - 2y \\le 3 \\\\ x + y \\le 6 \\\\ x \\ge 1 \\end{cases}$ và biểu thức $F(x; y) = 3x - y$ với $(x; y)$ là nghiệm của hệ.", subs: {
+    a: "Miền nghiệm của hệ bất phương trình là miền tam giác.",
+    b: "$(3; 2)$ là một nghiệm của hệ bất phương trình.",
+    c: "Giá trị lớn nhất của $F(x; y)$ là $9$.",
+    d: "Giá trị nhỏ nhất của $F(x; y)$ là $-2$." } }
+];
+const D4_PART3 = [
+  { q: "Cho hệ bất phương trình $\\begin{cases} y - 2x \\le 2 \\\\ y \\le 4 \\\\ x \\le 5 \\\\ x + y \\ge -1 \\end{cases}$. Biết $F(x, y) = -x - y$ đạt giá trị nhỏ nhất với $(x, y)$ thỏa mãn hệ. Tính tổng $x + y$ tại điểm đó.", hint: "Nhập một số" },
+  { q: "Một công ty chi 20 triệu đồng cho quảng cáo: 1 phút phát thanh 1 triệu, 1 phút truyền hình 4 triệu. Phát thanh nhận quảng cáo dài ít nhất 6 phút, truyền hình nhận tối đa 5 phút. Cùng 1 phút, truyền hình hiệu quả gấp 6 lần phát thanh. Để đạt hiệu quả tối đa, cần quảng cáo bao nhiêu phút trên truyền hình?", hint: "Nhập một số (ví dụ 2,8)" },
+  { q: "Một cửa hàng nhập gạo loại I 30 triệu/tấn (lãi 2 triệu/tấn) và loại II 40 triệu/tấn (lãi 2,5 triệu/tấn). Tiền nhập không quá 100 triệu, tổng bán ra không quá 3 tấn. Hỏi cửa hàng lãi nhiều nhất bao nhiêu triệu đồng?", hint: "Nhập một số (ví dụ 6,5)" },
+  { q: "Bác Minh có mảnh đất 5 nghìn m². Trồng ngô cần 4 ngày công, thu 3 triệu / nghìn m²; trồng khoai cần 6 ngày công, thu 4 triệu / nghìn m². Tổng ngày công không quá 24. Tính số tiền (triệu đồng) thu về nhiều nhất.", hint: "Nhập một số" },
+  { q: "Tìm số giá trị nguyên dương của tham số $m$ để $m \\le -3x + y$ với mọi $(x; y)$ thỏa mãn hệ $\\begin{cases} -2x + y \\le 2 \\\\ -x + 2y \\le 5 \\\\ 2x + y \\le 5 \\\\ y \\ge -1 \\end{cases}$.", hint: "Nhập một số" },
+  { q: "Một cửa hàng bánh mỗi ngày làm bánh kem và bánh bông lan, dùng tối đa 24 g hương liệu, 9 túi bột, 210 g đường. 1 bánh kem cần 1 túi bột, 30 g đường, 1 g hương liệu; 1 bánh bông lan cần 1 túi bột, 10 g đường, 4 g hương liệu. Giá bán lần lượt 250 nghìn và 200 nghìn đồng. Doanh thu tối đa một ngày là bao nhiêu triệu đồng?", hint: "Nhập một số (ví dụ 2,1)" }
+];
+
 // ═══════════ SỔ ĐĂNG KÝ ĐỀ (id phải khớp server.js) ═══════════
 const EXAMS = {
   taphop_de01: { title: 'Bài 02. Tập hợp — Đề số 01', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: PART1, PART2: PART2, PART3: PART3 },
   taphop_de02: { title: 'Bài 02. Tập hợp — Đề số 02', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: D2_PART1, PART2: D2_PART2, PART3: D2_PART3 },
-  bpt_de01: { title: 'Bài 03. Bất phương trình bậc nhất hai ẩn — Đề số 01', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: D3_PART1, PART2: D3_PART2, PART3: D3_PART3 }
+  bpt_de01: { title: 'Bài 03. Bất phương trình bậc nhất hai ẩn — Đề số 01', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: D3_PART1, PART2: D3_PART2, PART3: D3_PART3 },
+  hbpt_de02: { title: 'Bài 04. Hệ bất phương trình bậc nhất hai ẩn — Đề số 02', subtitle: '12 câu trắc nghiệm · 4 câu đúng–sai · 6 câu trả lời ngắn', PART1: D4_PART1, PART2: D4_PART2, PART3: D4_PART3 }
 };
 
 // ── STATE ──
